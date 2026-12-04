@@ -3,6 +3,13 @@
 [![npm version](https://img.shields.io/npm/v/eyeprolog.svg)](https://www.npmjs.com/package/eyeprolog)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21446308-blue.svg)](https://doi.org/10.5281/zenodo.21446308)
 
+> [!NOTE]
+> New development is happening in
+> [eyemind](https://github.com/eyereasoner/eyemind).
+> `eyemind program.pl` compiles and runs a Prolog program of its
+> [pure subset](https://eyereasoner.github.io/eyemind/PL-SPEC), and
+> `eyemind --program program.pl` prints the compiled program.
+
 EyeProlog is an ISO Prolog implementation for JavaScript that turns portable programs into answers and inspectable proofs.
 
 <p>
