@@ -3948,6 +3948,33 @@ c4 ?- call((!;1)).
       },
     },
     {
+      name: 'REPL [user] consults keep earlier clauses and imported operators (issue #124)',
+      run: () => {
+        const result = runCli([], {
+          input:
+            '[user].\n' +
+            ':- use_module(library(clpz)).\n' +
+            'p(X) :- X ins 2..3.\n' +
+            'end_of_file.\n' +
+            '[user].\n' +
+            'q(X) :- X ins 4..7.\n' +
+            'end_of_file.\n' +
+            'p([X]), fd_dom(X, D).\n' +
+            'q([X]), fd_dom(X, D).\n' +
+            'halt.\n',
+        });
+        assertEqual(result.status, 0, 'exit status');
+        assertEqual(result.stdout,
+          '?-   |: |: |:  true.\n' +
+          '?-   |: |:  true.\n' +
+          '?-    D = 2..3, clpz:(X in 2..3).\n' +
+          '?-    D = 4..7, clpz:(X in 4..7).\n' +
+          '?- ',
+          'second consult parses with the imported operator and the first consult is kept');
+        assertEqual(result.stderr, '', 'stderr');
+      },
+    },
+    {
       name: 'REPL consult shorthand loads local Prolog files',
       run: () => {
         const filename = path.join(temp.dir, `repl-consult-${++temp.counter}.pl`);

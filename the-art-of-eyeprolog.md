@@ -7939,7 +7939,9 @@ top level tries `file.pl` before `file`. Consulting has modern reconsult
 semantics: loading the same resolved file again replaces its previous clauses,
 so clauses deleted from the file disappear. `[user].`, `consult(user).`, and
 `reconsult(user).` read source from the terminal until `end_of_file.` or end
-of input. `halt.` or `halt(Status).` leaves the top level.
+of input. Each such consult is a new source, not a reload of the previous one:
+earlier `[user]` clauses stay defined, and operators imported by an earlier
+directive such as `:- use_module(library(clpz)).` still apply. `halt.` or `halt(Status).` leaves the top level.
 
 **Reading from the terminal.** When `read/1-2` or `read_term/2-3` reaches
 interactive `user_input`, the top level prompts with `|: ` for the next

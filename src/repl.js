@@ -615,11 +615,15 @@ async function readUserSource(reader, solver) {
     if (body.replace(/\s|%[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\//g, '') === 'end_of_file') break;
     text += term;
   }
+  // Each [user] consult is a new pseudo-file, as SWI-Prolog's user://N
+  // sources are. Unlike a physical file, it has no path that a later consult
+  // could reload, so it never replaces earlier [user] text: its clauses and
+  // the operators its directives import (issue #124) stay in effect.
   return {
     text,
     filename: '<user>',
     baseDir: process.cwd(),
-    consultPath: '<user>',
+    consultPath: null,
   };
 }
 
