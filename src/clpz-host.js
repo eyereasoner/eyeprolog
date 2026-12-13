@@ -1,7 +1,5 @@
-// Native acceleration for the finite all_distinct subset of library(clpz).
-// The public predicates, validation, and general fallbacks remain in clpz.pl;
-// these private adapters only replace the expensive matching and search loops
-// when the live attributed-variable store is completely understood here.
+// Native acceleration for finite all_distinct and arithmetic labeling.
+// The public predicates, validation, and general fallbacks remain in clpz.pl.
 
 import {
   ATOM, COMPOUND, NUMBER, VAR, atom, compound, deref, isDecimalInteger,
@@ -9,6 +7,7 @@ import {
 } from './term.js';
 
 let distinctStateId = 0;
+const MAX_ARITHMETIC_CHOICES = 1_000_000n;
 
 function qualified(name, args) {
   const goal = compound(name, args);
@@ -25,29 +24,37 @@ function conjunction(goals) {
   return result;
 }
 
+function finiteDomainRanges(domain, env) {
+  const pending = [domain];
+  const ranges = [];
+  let size = 0n;
+  while (pending.length > 0) {
+    const node = deref(pending.pop(), env);
+    if (node?.type !== COMPOUND) return null;
+    if (node.name === 'split' && node.arity === 3) {
+      pending.push(node.args[2], node.args[1]);
+      continue;
+    }
+    if (node.name !== 'from_to' || node.arity !== 2) return null;
+    const ends = node.args.map((term) => deref(term, env));
+    if (ends.some((term) => term?.type !== COMPOUND || term.name !== 'n' || term.arity !== 1)) return null;
+    const bounds = ends.map((term) => deref(term.args[0], env));
+    if (bounds.some((bound) => bound?.type !== NUMBER || !isDecimalInteger(bound.name))) return null;
+    const [lower, upper] = bounds.map((bound) => BigInt(bound.name));
+    if (upper < lower || (ranges.length > 0 && lower <= ranges.at(-1)[1])) return null;
+    ranges.push([lower, upper]);
+    size += upper - lower + 1n;
+  }
+  return { ranges, size };
+}
+
 function finiteDomainValues(domain, env, output) {
-  const resolved = deref(domain, env);
-  if (resolved?.type !== COMPOUND) return false;
-  if (resolved.name === 'from_to' && resolved.arity === 2) {
-    const lower = deref(resolved.args[0], env);
-    const upper = deref(resolved.args[1], env);
-    if (lower?.type !== COMPOUND || lower.name !== 'n' || lower.arity !== 1 ||
-        upper?.type !== COMPOUND || upper.name !== 'n' || upper.arity !== 1) return false;
-    const lowerNumber = deref(lower.args[0], env);
-    const upperNumber = deref(upper.args[0], env);
-    if (lowerNumber.type !== NUMBER || upperNumber.type !== NUMBER ||
-        !isDecimalInteger(lowerNumber.name) || !isDecimalInteger(upperNumber.name)) return false;
-    const first = BigInt(lowerNumber.name);
-    const last = BigInt(upperNumber.name);
-    if (last < first || last - first > 30n) return false;
-    for (let value = first; value <= last; value++) output.add(value);
-    return true;
+  const parsed = finiteDomainRanges(domain, env);
+  if (parsed == null || parsed.size > 30n) return false;
+  for (const [low, high] of parsed.ranges) {
+    for (let value = low; value <= high; value++) output.add(value);
   }
-  if (resolved.name === 'split' && resolved.arity === 3) {
-    return finiteDomainValues(resolved.args[1], env, output) &&
-      finiteDomainValues(resolved.args[2], env, output);
-  }
-  return false;
+  return true;
 }
 
 function clpzAttributeFor(name, env) {
@@ -73,9 +80,7 @@ function activeClpzPropagators(attribute, env) {
       const state = deref(propagator.args[1], env);
       if (state.type === ATOM && state.name === 'dead') continue;
       const constraint = deref(propagator.args[0], env);
-      if (constraint?.type !== COMPOUND || !['pdistinct', 'pexclude'].includes(constraint.name)) {
-        return null;
-      }
+      if (constraint?.type !== COMPOUND) return null;
       result.push(constraint);
     }
   }
@@ -179,6 +184,7 @@ function finiteAllDistinctModel(items, env) {
     const propagators = activeClpzPropagators(attribute, env);
     if (propagators == null) return null;
     for (const constraint of propagators) {
+      if (!['pdistinct', 'pexclude'].includes(constraint.name)) return null;
       if (constraint.name !== 'pdistinct') continue;
       const members = properListItems(constraint.args[0], env);
       if (members == null) return null;
@@ -318,8 +324,145 @@ function* finiteAllDistinctSearch(solver, model, domains, iterations) {
   yield* finiteAllDistinctSearch(solver, model, rejected, iterations);
 }
 
+function appendReadyConstraints(pending, known, instructions) {
+  // Evaluate inputs first. Multiple constraints may compute the same output;
+  // the search compares those computed values whenever the output is set.
+  let added = true;
+  while (added) {
+    added = false;
+    for (const constraint of pending) {
+      const { left, right, result } = constraint;
+      if ([left, right].some((operand) => typeof operand === 'number' && !known.has(operand))) continue;
+      instructions.push(constraint);
+      if (typeof result === 'number') known.add(result);
+      pending.delete(constraint);
+      added = true;
+    }
+  }
+}
+
+function finiteArithmeticModel(items, env) {
+  const attributes = env._prologAttributes;
+  if (attributes == null || attributes.size === 0 || attributes.size > 64) return null;
+  const names = [...attributes.keys()];
+  const indexes = new Map(names.map((name, index) => [name, index]));
+  const operand = (term) => {
+    const value = deref(term, env);
+    if (value?.type === VAR) return indexes.get(value.name);
+    if (value?.type === NUMBER && isDecimalInteger(value.name)) return BigInt(value.name);
+    return undefined;
+  };
+  const labels = items.map(operand);
+  if (labels.includes(undefined)) return null;
+  const order = [...new Set(labels.filter((value) => typeof value === 'number'))];
+
+  const domains = [];
+  const propagators = new Set();
+  for (const [name, modules] of attributes) {
+    if (modules.size !== 1 || modules.get('clpz')?.size !== 1) return null;
+    const attribute = clpzAttributeFor(name, env);
+    if (attribute == null) return null;
+    const domain = finiteDomainRanges(attribute.args[3], env);
+    const active = activeClpzPropagators(attribute, env);
+    if (domain == null || active == null) return null;
+    domains.push(domain);
+    for (const constraint of active) propagators.add(constraint);
+  }
+  if (propagators.size === 0) return null;
+
+  const pending = new Set();
+  for (const { name, arity, args } of propagators) {
+    const comparison = name === 'pgeq' && arity === 2;
+    if (!comparison && !((name === 'pplus' || name === 'ptimes') && arity === 4)) return null;
+    const operands = args.slice(0, comparison ? 2 : 3).map(operand);
+    if (operands.includes(undefined)) return null;
+    const [left, right, result] = operands;
+    pending.add({ name, left, right, result });
+  }
+
+  // Preserve leftmost/up order. An already determined label has only one
+  // possible value for this prefix, so it needs no enumeration of its own.
+  const known = new Set();
+  const initial = [];
+  const stages = [];
+  let choices = 1n;
+  appendReadyConstraints(pending, known, initial);
+  for (const index of order) {
+    if (known.has(index)) continue;
+    choices *= domains[index].size;
+    if (choices > MAX_ARITHMETIC_CHOICES) return null;
+    const instructions = [];
+    known.add(index);
+    appendReadyConstraints(pending, known, instructions);
+    stages.push({ index, instructions });
+  }
+  if (pending.size !== 0 || known.size !== names.length) return null;
+  return { names, domains, initial, stages, order };
+}
+
+function applyArithmeticConstraints(instructions, values, domains) {
+  const read = (operand) => typeof operand === 'number' ? values[operand] : operand;
+  for (const { name, left, right, result } of instructions) {
+    const a = read(left);
+    const b = read(right);
+    if (name === 'pgeq') {
+      if (a < b) return false;
+      continue;
+    }
+    const expected = name === 'pplus' ? a + b : a * b;
+    const actual = read(result);
+    if (actual !== undefined) {
+      if (actual !== expected) return false;
+    } else {
+      if (!domains[result].ranges.some(([low, high]) => low <= expected && expected <= high)) return false;
+      values[result] = expected;
+    }
+  }
+  return true;
+}
+
+function* arithmeticSearch(solver, model, values, stage, iterations) {
+  if (stage === model.stages.length) {
+    yield values;
+    return;
+  }
+  const { index, instructions } = model.stages[stage];
+  for (const [low, high] of model.domains[index].ranges) {
+    for (let value = low; value <= high; value++) {
+      if ((++iterations.value & 1023) === 0) solver.checkMemoryLimit(true);
+      const next = values.slice();
+      next[index] = value;
+      if (applyArithmeticConstraints(instructions, next, model.domains)) {
+        yield* arithmeticSearch(solver, model, next, stage + 1, iterations);
+      }
+    }
+  }
+}
+
+function* nativeArithmeticLabeling(solver, model, env) {
+  const initial = new Array(model.names.length);
+  if (!applyArithmeticConstraints(model.initial, initial, model.domains)) return;
+  for (const values of arithmeticSearch(solver, model, initial, 0, { value: 0 })) {
+    // Let CLP(Z) perform its ordinary attribute unifications for survivors.
+    // Only the rejected prefixes bypass the propagation queue.
+    const assignments = model.order.map((index) =>
+      compound('=', [variable(model.names[index]), numberTerm(values[index])]));
+    const next = env.clone();
+    const answer = solver.runOneAnswer(conjunction(assignments), next);
+    if (answer.done) continue;
+    next.adopt(answer.value);
+    next.setAttributeHookRunner(solver.attributeHookRunner);
+    next.setOccursCheckHandler(solver.occursCheckHandler);
+    yield next;
+  }
+}
+
 function* nativeLabeling({ solver, goal, env }) {
   const model = goal._clpzModel;
+  if (model.stages != null) {
+    yield* nativeArithmeticLabeling(solver, model, env);
+    return;
+  }
   for (const solution of finiteAllDistinctSearch(solver, model, model.domains.slice(), { value: 0 })) {
     const next = env.clone();
     next._prologAttributes = null;
@@ -335,9 +478,9 @@ function expandLabeling({ solver, goal, env }) {
   const options = properListItems(goal.args[0], env);
   const option = options?.length === 1 ? deref(options[0], env) : null;
   const items = properListItems(goal.args[1], env);
-  const model = option?.type === ATOM && option.name === 'ff' && items != null
-    ? finiteAllDistinctModel(items, env)
-    : null;
+  let model = null;
+  if (items != null && options?.length === 0) model = finiteArithmeticModel(items, env);
+  if (items != null && option?.type === ATOM && option.name === 'ff') model = finiteAllDistinctModel(items, env);
   if (model == null) return qualified('labeling_portable', goal.args);
   solver.stats.clpz_native_labelings++;
   const native = compound('eyeprolog__clpz_labeling_native', goal.args);

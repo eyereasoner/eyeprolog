@@ -1790,6 +1790,49 @@ repeated(X) :- X in 1..3, all_distinct([X, X]).
       },
     },
     {
+      name: 'CLP(Z) step labeling and propagation run on a small host stack',
+      run: () => {
+        const result = spawnSync(process.execPath, [
+          '--stack-size=256', path.join(packageRoot, 'bin', 'eyeprolog.js'), '-',
+        ], {
+          cwd: packageRoot,
+          input: `:- use_module(library(clpz)).
+answer(X) :- X in 1..160, labeling([], [X]), X = 160.
+contradiction :- [X,Y] ins 1..160, X #= Y + 1, Y #= X + 1.
+contradiction_rejected :- \\+ contradiction.
+?- answer(X).
+?- contradiction_rejected.
+`,
+          encoding: 'utf8',
+          timeout: 30000,
+        });
+        if (result.error) throw result.error;
+        assertEqual(result.status, 0, `bounded-stack child status; stderr=${result.stderr}`);
+        assertEqual(result.stdout, 'answer(160).\ncontradiction_rejected.\n',
+          'last value after backtracking and inconsistency after propagation');
+      },
+    },
+    {
+      name: 'CLP(Z) labels the bounded fruit puzzle using arithmetic dependencies (issue #121)',
+      run: () => {
+        const result = run(`:- use_module(library(clpz)).
+alpoge(X, Y, Z) :-
+  L = [X,Y,Z,S,R,T],
+  L ins -22..22,
+  S #= Y + Z, S #\\= 0,
+  R #= X + Z, R #\\= 0,
+  T #= X + Y, T #\\= 0,
+  X * R * T + Y * S * T + Z * S * R #= 4 * S * R * T,
+  X #=< Y, Y #=< Z,
+  labeling([], L).
+`, { goal: 'alpoge(X,Y,Z)' });
+        assertEqual(result.stdout,
+          'alpoge(-11, -9, 5).\nalpoge(-11, -4, 1).\nalpoge(-5, 9, 11).\nalpoge(-1, 4, 11).\n',
+          'all four answers in labeling order');
+        assertEqual(result.stats.clpz_native_labelings, 1, 'arithmetic model runs on the native path');
+      },
+    },
+    {
       name: 'CLP(Z) specializes finite all_distinct first-fail labeling without changing answer order',
       run: () => {
         const result = run(`:- use_module(library(clpz)).

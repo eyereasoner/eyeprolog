@@ -1942,30 +1942,33 @@ label([], _, _, _, Consistency) :- !,
         (   Consistency = upto_in(I0,I) -> I0 = I
         ;   true
         ).
+label([V|Vs], Selection, Order, Choice, Consistency) :-
+        nonvar(V), !,
+        label(Vs, Selection, Order, Choice, Consistency).
 label(Vars, Selection, Order, Choice, Consistency) :-
-        (   Vars = [V|Vs], nonvar(V) -> label(Vs, Selection, Order, Choice, Consistency)
-        ;   select_var(Selection, Vars, Var, RVars),
-            (   var(Var) ->
-                (   Consistency = upto_in(I0,I), fd_get(Var, _, Ps), all_dead(Ps) ->
-                    fd_size(Var, Size),
-                    I1 is I0*Size,
-                    label(RVars, Selection, Order, Choice, upto_in(I1,I))
-                ;   Consistency = upto_in, fd_get(Var, _, Ps), all_dead(Ps) ->
-                    label(RVars, Selection, Order, Choice, Consistency)
-                ;   choice_order_variable(Choice, Order, Var, RVars, Vars, Selection, Consistency)
-                )
-            ;   label(RVars, Selection, Order, Choice, Consistency)
-            )
-        ).
+        select_var(Selection, Vars, Var, RVars),
+        label_selected(Var, RVars, Vars, Selection, Order, Choice, Consistency).
+
+% Keep recursive labeling on EyeProlog's clause search stack so a long chain
+% of rejected values does not accumulate host calls to control predicates.
+label_selected(Var, RVars, _, Selection, Order, Choice, Consistency) :-
+        nonvar(Var), !,
+        label(RVars, Selection, Order, Choice, Consistency).
+label_selected(Var, RVars, _, Selection, Order, Choice, upto_in(I0,I)) :-
+        fd_get(Var, _, Ps), all_dead(Ps), !,
+        fd_size(Var, Size),
+        I1 is I0*Size,
+        label(RVars, Selection, Order, Choice, upto_in(I1,I)).
+label_selected(Var, RVars, _, Selection, Order, Choice, upto_in) :-
+        fd_get(Var, _, Ps), all_dead(Ps), !,
+        label(RVars, Selection, Order, Choice, upto_in).
+label_selected(Var, RVars, Vars, Selection, Order, Choice, Consistency) :-
+        choice_order_variable(Choice, Order, Var, RVars, Vars, Selection, Consistency).
 
 choice_order_variable(step, Order, Var, Vars, Vars0, Selection, Consistency) :-
         fd_get(Var, Dom, _),
         order_dom_next(Order, Dom, Next),
-        (   Var = Next,
-            label(Vars, Selection, Order, step, Consistency)
-        ;   neq_num(Var, Next),
-            label(Vars0, Selection, Order, step, Consistency)
-        ).
+        label_step_value(Var, Next, Vars, Vars0, Selection, Order, Consistency).
 choice_order_variable(enum, Order, Var, Vars, _, Selection, Consistency) :-
         fd_get(Var, Dom0, _),
         domain_direction_element(Dom0, Order, Var),
@@ -1981,6 +1984,13 @@ choice_order_variable(bisect, Order, Var, _, Vars0, Selection, Consistency) :-
         ;   domain_error(bisect_up_or_down, Order)
         ),
         label(Vars0, Selection, Order, bisect, Consistency).
+
+label_step_value(Var, Next, Vars, _, Selection, Order, Consistency) :-
+        Var = Next,
+        label(Vars, Selection, Order, step, Consistency).
+label_step_value(Var, Next, _, Vars0, Selection, Order, Consistency) :-
+        neq_num(Var, Next),
+        label(Vars0, Selection, Order, step, Consistency).
 
 override(What, Prev, Value, Options, Result) :-
         call(What, Value),
@@ -4238,16 +4248,15 @@ activate_propagator(propagator(P,State)) -->
             )
         ).
 
-%do_queue --> print_queue, false.
-do_queue -->
-        (   queue_enabled ->
-            (   queue_get_goal(Goal) -> { call(Goal) }, do_queue
-            ;   queue_get_fast(Fast) -> activate_propagator(Fast), do_queue
-            ;   queue_get_slow(Slow) -> activate_propagator(Slow), do_queue
-            ;   true
-            )
-        ;   true
-        ).
+% Commit to the first available item before processing it. Clause recursion
+% drains the queue on the solver stack even if propagators keep waking others.
+do_queue --> queue_enabled, !, drain_queue.
+do_queue --> [].
+
+drain_queue --> queue_get_goal(Goal), !, { call(Goal) }, do_queue.
+drain_queue --> queue_get_fast(Fast), !, activate_propagator(Fast), do_queue.
+drain_queue --> queue_get_slow(Slow), !, activate_propagator(Slow), do_queue.
+drain_queue --> [].
 
 :- meta_predicate(ignore(0)).
 
