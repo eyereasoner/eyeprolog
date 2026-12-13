@@ -1021,6 +1021,16 @@ export function runIsoStrict(reporter = new TestReporter()) {
       'existence_error(procedure)', 'strict execution cannot invoke statistics/0');
   });
 
+  reporter.test('closes the 5.5.9 built-in extension boundary for open_string/2 (issue #123)', () => {
+    const strictRegistry = createStrictIsoRegistry();
+    equal(Boolean(getEyePrologRegistry().get('eyeprolog__open_string', 2)), true, 'normal open_string/2 adapter');
+    equal(Boolean(strictRegistry.get('eyeprolog__open_string', 2)), false, 'strict open_string/2 adapter excluded');
+    equal(capture(() => run('', { isoStrict: true, goal: "open_string('a.', S)" })).formal,
+      'existence_error(procedure)', 'strict execution cannot invoke open_string/2');
+    equal(run("open_string(T, s(T)).\n", { isoStrict: true, goal: 'open_string(a, s(a))' }).stats.completed_goal_lists,
+      1, 'a strictly conforming program may define its own open_string/2');
+  });
+
   reporter.test('closes the 5.5.10 evaluable-functor extension boundary', () => {
     const strictExtension = capture(() => run('', { isoStrict: true, goal: 'X is e' }));
     equal(strictExtension.formal, 'type_error(evaluable)', 'normal-only e/0 is not evaluable in strict mode');

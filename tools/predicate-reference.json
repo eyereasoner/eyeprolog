@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "surface_count": 533,
+  "surface_count": 534,
   "generated_from": {
     "core_registry": "src/iso.js createDefaultRegistry()",
     "library_index": "src/library-autoload-index.js"
@@ -3173,6 +3173,15 @@
       "contract": "Opens SourceSink in Mode with validated stream Options and returns a stream handle.",
       "source": "src/iso.js",
       "profile": "core"
+    },
+    {
+      "indicator": "open_string/2",
+      "origin": "library(charsio)",
+      "call": "open_string(+Text,-Stream)",
+      "solutions": "det",
+      "contract": "Opens a text input stream that reads Text, an atom, character list or code list.",
+      "source": "src/lib/charsio.pl; src/charsio-host.js",
+      "profile": "library"
     },
     {
       "indicator": "ord_add_element/3",

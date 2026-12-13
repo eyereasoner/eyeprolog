@@ -4,7 +4,7 @@
 import { createParserOperatorState, parseTermText } from './parser.js';
 import { BufferCtor } from './platform.js';
 import {
-  ATOM, COMPOUND, NUMBER, VAR, atom, compound, copyResolved, deref,
+  ATOM, COMPOUND, NUMBER, VAR, atom, compound, copyResolved, deref, isDecimalInteger,
   listFromItems, numberTerm, properListItems, unify, variable,
 } from './term.js';
 import { PrologError } from './errors.js';
@@ -366,6 +366,53 @@ function* charTypeSolutions({ goal, env }, state) {
   state.pending = false;
 }
 
+// Text for open_string/2: an atom, a character list or a code list, with []
+// as the empty text. Non-text is a type error naming the list form, as for
+// the other library(charsio) predicates.
+function openStringText(term, env) {
+  const value = deref(term, env);
+  if (value.type === VAR) throw new PrologError('instantiation_error');
+  if (value.type === ATOM && value.name !== '[]') return value.name;
+  const items = properListItems(value, env);
+  if (items == null) {
+    let tail = value;
+    while (tail.type === COMPOUND && tail.name === '.' && tail.arity === 2) tail = deref(tail.args[1], env);
+    if (tail.type === VAR) throw new PrologError('instantiation_error');
+    throw new PrologError('type_error(list)', copyResolved(value, env));
+  }
+  let text = '';
+  for (const itemTerm of items) {
+    const item = deref(itemTerm, env);
+    if (item.type === VAR) throw new PrologError('instantiation_error');
+    if (item.type === ATOM && Array.from(item.name).length === 1) {
+      text += item.name;
+    } else if (item.type === NUMBER && isDecimalInteger(item.name)) {
+      const code = Number(item.name);
+      if (code < 0 || code > 0x10FFFF) throw new PrologError('representation_error(character_code)');
+      text += String.fromCodePoint(code);
+    } else {
+      throw new PrologError('type_error(character)', copyResolved(item, env));
+    }
+  }
+  return text;
+}
+
+// A read-only text stream over in-memory text. It has no file name, so
+// flush/1 and close/1 have no sink to write back to.
+function* openStringBuiltin({ solver, goal, env }) {
+  const text = openStringText(goal.args[0], env);
+  const target = deref(goal.args[1], env);
+  if (target.type !== VAR) throw new PrologError('uninstantiation_error', copyResolved(target, env));
+  const stream = solver.io.add({
+    id: solver.io.nextId++, alias: null, mode: 'read', type: 'text', content: text,
+    position: 0, path: '', reposition: false, eofAction: 'eof_code', standard: false,
+    pastEnd: false,
+  });
+  const next = env.clone();
+  if (unify(goal.args[1], compound('$stream', [numberTerm(stream.id)]), next)) yield next;
+  else solver.io.close(stream);
+}
+
 export const charsioHostBuiltins = {
   register(registry) {
     registry.add('eyeprolog__char_type', 2, charTypeBuiltin, { eyePrologLibrary: true });
@@ -373,5 +420,6 @@ export const charsioHostBuiltins = {
     registry.add('eyeprolog__read_term_from_chars', 3, readTermFromCharsBuiltin, { deterministic: true, eyePrologLibrary: true });
     registry.add('eyeprolog__write_term_to_chars', 3, writeTermToCharsBuiltin, { deterministic: true, eyePrologLibrary: true });
     registry.add('eyeprolog__chars_base64', 3, charsBase64Builtin, { deterministic: true, eyePrologLibrary: true });
+    registry.add('eyeprolog__open_string', 2, openStringBuiltin, { deterministic: true, eyePrologLibrary: true });
   },
 };

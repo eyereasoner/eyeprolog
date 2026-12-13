@@ -6,6 +6,7 @@
     get_line_to_chars/3,
     get_single_char/1,
     get_n_chars/3,
+    open_string/2,
     read_from_chars/2,
     read_term_from_chars/3,
     write_term_to_chars/3,
@@ -111,6 +112,11 @@ charsio__to_eof(Stream, Chars) :-
     ;   Chars = [Char|Rest], charsio__to_eof(Stream, Rest)
     ).
 
+
+% open_string(+Text, -Stream): Stream reads Text, an atom, a character list
+% or a code list, as a text input stream (SWI-Prolog and Trealla name).
+open_string(Text, Stream) :-
+    eyeprolog__open_string(Text, Stream).
 
 read_from_chars(Chars, Term) :-
     eyeprolog__read_from_chars(Chars, Term).

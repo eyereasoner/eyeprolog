@@ -1504,13 +1504,15 @@ answer(ok) :-
         assertEqual(Boolean(registry.get('is', 2)), true, 'ISO is/2 exists');
         assertEqual(Boolean(registry.get('append', 3)), false, 'append/3 is not ISO core');
         assertEqual(library.eyePrologLibrary, true, 'complete registry marker');
-        assertEqual(library.defs.size, 227, 'EyeProlog registry contains ISO definitions, cleanup controls, observability extensions, WFS predicates, and generic library adapters');
+        assertEqual(library.defs.size, 228, 'EyeProlog registry contains ISO definitions, cleanup controls, observability extensions, WFS predicates, and generic library adapters');
         assertEqual(registry.get('eyeprolog__dynify', 1), null, 'forward-rule dynify adapter is absent from the ISO registry');
         assertEqual(Boolean(library.get('eyeprolog__dynify', 1)), true, 'forward-rule dynify adapter is an internal EyeProlog library primitive');
         assertEqual(registry.get('eyeprolog__eyelet_emit', 2), null, 'forward-rule event adapter is absent from the ISO registry');
         assertEqual(Boolean(library.get('eyeprolog__eyelet_emit', 2)), true, 'forward-rule event adapter is an internal EyeProlog library primitive');
         assertEqual(registry.get('eyeprolog__random_value', 1), null, 'native random helper is absent from the ISO registry');
         assertEqual(Boolean(library.get('eyeprolog__random_value', 1)), true, 'native random helper is an internal EyeProlog library adapter');
+        assertEqual(registry.get('eyeprolog__open_string', 2), null, 'open_string/2 adapter is absent from the ISO registry');
+        assertEqual(Boolean(library.get('eyeprolog__open_string', 2)), true, 'open_string/2 adapter is an internal EyeProlog library adapter');
         assertEqual(registry.get('eyeprolog__socket_client_open', 4), null, 'socket adapter is absent from the ISO registry');
         assertEqual(Boolean(library.get('eyeprolog__socket_client_open', 4)), true, 'socket client adapter is an internal EyeProlog library primitive');
         assertEqual(Boolean(registry.get('phrase', 2)), true, 'Part 3 phrase/2 exists');
@@ -1531,7 +1533,7 @@ answer(ok) :-
         assertEqual(Boolean(library.get('call_cleanup', 2)), true, 'call_cleanup/2 is an EyeProlog cleanup control');
         assertEqual(registry.get('setup_call_cleanup', 3), null, 'setup_call_cleanup/3 is absent from the ISO registry');
         assertEqual(Boolean(library.get('setup_call_cleanup', 3)), true, 'setup_call_cleanup/3 is an EyeProlog cleanup control');
-        assertEqual(registeredNativeEyePrologLibraryNames().length, 122, 'public host-supported EyeProlog library count');
+        assertEqual(registeredNativeEyePrologLibraryNames().length, 123, 'public host-supported EyeProlog library count');
         assertEqual(eyePrologPortableLibraryIndicators.length, 282, 'portable Prolog library count');
         assertEqual(eyePrologInteropLibraryIndicators.length, 221, 'cross-implementation interop profile count');
         assertEqual(eyePrologInteropLibraryModules.length, 27, 'common explicit library module profile count');
@@ -1547,10 +1549,10 @@ answer(ok) :-
         assertEqual(eyePrologLibraryAutoload['stable/1'], 'eyelet', 'complete library autoload includes stable/1');
         assertEqual(eyePrologLibraryAutoload['becomes/2'], 'eyelet', 'complete library autoload includes becomes/2');
         assertEqual(eyePrologLibraryAutoloadModules.length, 42, 'all bundled src/lib modules are indexed for autoload');
-        assertEqual(eyePrologNativeLibraryIndicators.length, 122, 'host-supported library count');
+        assertEqual(eyePrologNativeLibraryIndicators.length, 123, 'host-supported library count');
         assertEqual(eyePrologNativeLibraryIndicators.includes('call_nth/2'), true, 'call_nth/2 remains classified as host-supported');
         assertEqual(eyePrologNativeLibraryIndicators.includes('random/1'), true, 'stateful random/1 is classified as host-supported');
-        assertEqual(eyePrologLibraryIndicators.length, 404, 'complete non-ISO EyeProlog library surface');
+        assertEqual(eyePrologLibraryIndicators.length, 405, 'complete non-ISO EyeProlog library surface');
         assertEqual(registry.get('eyeprolog__call_nth', 2), null, 'private call_nth adapter is absent from ISO registry');
         assertEqual(Boolean(library.get('eyeprolog__call_nth', 2)), true, 'private call_nth adapter is registered for EyeProlog');
         assertEqual(Boolean(library.get('eyeprolog__call_residue_vars', 2)), true, 'private call_residue_vars adapter is registered for EyeProlog');
@@ -1854,6 +1856,33 @@ linear(X, Y) :- [X, Y] ins -10..10, 3 * Y #= X * X - 4, X #\\= Y, labeling([], [
             + 'linear(1, -1).\nlinear(-2, 0).\nlinear(2, 0).\nlinear(-4, 4).\nlinear(-5, 7).\nlinear(5, 7).\n',
           'all answers in labeling order');
         assertEqual(result.stats.clpz_native_labelings, 3, 'each arithmetic model runs on the native path');
+      },
+    },
+    {
+      name: 'open_string/2 reads atoms, character lists and code lists as text input streams (issue #123)',
+      run: () => {
+        const result = run(`terms(Ts) :- open_string('foo(bar). [1,2]. baz.', S), read_all(S, Ts), close(S).
+read_all(S, Ts) :- read(S, T), ( T == end_of_file -> Ts = [] ; Ts = [T|Rest], read_all(S, Rest) ).
+chars(Cs) :- open_string("héllo", S), get_char(S, A), get_char(S, B), peek_char(S, C), close(S), Cs = [A,B,C].
+codes(Cs) :- open_string([0'a, 0'b], S), get_code(S, A), get_code(S, B), get_code(S, C), get_code(S, D), close(S),
+  Cs = [A,B,C,D].
+empty(T) :- open_string([], S), read(S, T), close(S).
+props(Ps) :- open_string(abc, S), findall(P, stream_property(S, P), Ps), close(S).
+current(T) :- open_string('hello(world).', S), current_input(Old), set_input(S), read(T), set_input(Old), close(S).
+errors(Es) :- findall(E, (member(G, [open_string(_, _), open_string(f(x), _), open_string([a|_], _),
+  open_string([a, 1.5], _), open_string(abc, s)]), catch(G, error(E, _), true)), Es).
+no_output(E) :- open_string(abc, S), catch(put_char(S, x), error(permission_error(A, B, S), _), E = A-B), close(S).
+`, { goals: ['terms(Ts)', 'chars(Cs)', 'codes(Cs)', 'empty(T)', 'props(Ps)', 'current(T)', 'errors(Es)', 'no_output(E)'] });
+        assertEqual(result.stdout,
+          'terms([foo(bar), [1, 2], baz]).\n'
+            + 'chars("hél").\n'
+            + 'codes([97, 98, -1, -1]).\n'
+            + 'empty(end_of_file).\n'
+            + 'props([mode(read), type(text), reposition(false), eof_action(eof_code), position(0), input, end_of_stream(not)]).\n'
+            + 'current(hello(world)).\n'
+            + 'errors([instantiation_error, type_error(list, f(x)), instantiation_error, type_error(character, 1.5), uninstantiation_error(s)]).\n'
+            + 'no_output(output - stream).\n',
+          'stream contents, properties and errors');
       },
     },
     {

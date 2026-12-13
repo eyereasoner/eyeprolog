@@ -103,7 +103,7 @@ export const eyePrologNativeLibraryIndicators = Object.freeze([
   'call_cleanup/2', 'setup_call_cleanup/3', 'call_with_inference_limit/3', 'call_nth/2',
   'dif/2', 'countall/2', 'time/1', 'statistics/2',
   'number_to_rational/2', 'number_to_rational/3', 'rational_numerator_denominator/3',
-  'read_from_chars/2', 'read_term_from_chars/3', 'write_term_to_chars/3', 'chars_base64/3',
+  'read_from_chars/2', 'read_term_from_chars/3', 'write_term_to_chars/3', 'chars_base64/3', 'open_string/2',
   'sleep/1',
   'http_open/3', 'http_get/3', 'http_post/4', 'http_patch/4', 'http_put/4', 'http_delete/3', 'http_server/2', 'http_request/5',
   'socket_client_open/3', 'socket_server_open/2', 'socket_server_accept/4', 'socket_server_close/1', 'current_hostname/1',

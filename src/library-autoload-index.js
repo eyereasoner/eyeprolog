@@ -269,6 +269,7 @@ export const eyePrologLibraryAutoload = Object.freeze({
   "numlist/2": "between",
   "numlist/3": "between",
   "nvalue/2": "clpz",
+  "open_string/2": "charsio",
   "ord_add_element/3": "ordsets",
   "ord_del_element/3": "ordsets",
   "ord_disjoint/2": "ordsets",

@@ -4574,7 +4574,7 @@ order within a group. Goals for predicates with no group come last.
 
 ## 39. Predicate reference
 
-EyeProlog's normal predicate surface has two layers: **129 core registry indicators** and **404 distinct non-ISO library or normal-extension indicators**. Because `phrase/2` and `phrase/3` occur in both layers, their union contains **533 distinct predicate indicators**.
+EyeProlog's normal predicate surface has two layers: **129 core registry indicators** and **405 distinct non-ISO library or normal-extension indicators**. Because `phrase/2` and `phrase/3` occur in both layers, their union contains **534 distinct predicate indicators**.
 
 Core predicates need no import. Bundled libraries add relations for collections, constraints, graphs, text, time, cryptography, files, and other domains. The interoperability notes identify the subset shared with Trealla and Scryer, and the alphabetical reference at the end gives one compact contract per indicator.
 
@@ -4970,12 +4970,12 @@ registry, listed separately to keep that boundary visible.
 
 ### Bundled libraries
 
-EyeProlog exposes **404 distinct non-ISO library and normal-extension predicate
+EyeProlog exposes **405 distinct non-ISO library and normal-extension predicate
 indicators** in addition to the 129 indicators in its isolated ISO profile.
 **282 are defined entirely as ordinary Prolog clauses** in focused modules under
-`src/lib/`; **122 use host support** for control, attributed variables,
+`src/lib/`; **123 use host support** for control, attributed variables,
 constraints, character conversion, filesystem and OS access, timing,
-cryptography, or observability. Together the ISO and library catalogs cover **533 distinct predicate indicators**. A normal-runtime predicate re-exported by
+cryptography, or observability. Together the ISO and library catalogs cover **534 distinct predicate indicators**. A normal-runtime predicate re-exported by
 a compatibility module is counted once: `call_cleanup/2` and
 `setup_call_cleanup/3` are exported by `library(iso_ext)`, and `time/1` and
 `statistics/2` by `library(time)`. `statistics/0`, `tnot/1`, and `wfs_truth/2`
@@ -5032,8 +5032,8 @@ and same-named predicates in different modules apart.
   **Exports:** `put_atts/2`, `get_atts/2`, `put_attr/3`, `get_attr/3`, `del_attr/2`, `term_attributed_variables/2`, `call_residue_vars/2`
 - **`library(between)`** — Integer generation  
   **Exports:** `between/3`, `gen_int/1`, `gen_nat/1`, `numlist/2`, `numlist/3`, `repeat/1`
-- **`library(charsio)`** — Character classification, UTF-8, chars/term conversion, and Base64  
-  **Exports:** `char_type/2`, `chars_base64/3`, `chars_utf8bytes/2`, `get_line_to_chars/3`, `get_n_chars/3`, `get_single_char/1`, `read_from_chars/2`, `read_term_from_chars/3`, `write_term_to_chars/3`
+- **`library(charsio)`** — Character classification, UTF-8, chars/term conversion, text input streams, and Base64  
+  **Exports:** `char_type/2`, `chars_base64/3`, `chars_utf8bytes/2`, `get_line_to_chars/3`, `get_n_chars/3`, `get_single_char/1`, `open_string/2`, `read_from_chars/2`, `read_term_from_chars/3`, `write_term_to_chars/3`
 - **`library(clpb)`** — Boolean constraints and BDD reasoning; upstream Prolog source with small state adapters  
   **Exports:** `labeling/1`, `random_labeling/2`, `sat/1`, `sat_count/2`, `taut/2`, `weighted_maximum/3`
 - **`library(clpz)`** — Constraint logic programming over integers; the final three indicators support reified compatibility libraries  
@@ -5372,7 +5372,8 @@ license headers; `assoc.pl` is the complete upstream AVL implementation.
 `gensym.pl` and `when.pl` keep their algorithms with small blackboard and
 parser-safe closure adaptations. `dif.pl`, `tabling.pl`, and part of `time.pl`
 are thin facades over runtime facilities. `charsio.pl` covers Scryer's UTF-8,
-chars/term, and Base64 relations; `pio.pl` covers Scryer's full export surface
+chars/term, and Base64 relations, plus the SWI-Prolog/Trealla
+`open_string/2`, which reads text through an ordinary input stream; `pio.pl` covers Scryer's full export surface
 and accepts both character-list and atom paths. `files.pl` covers Scryer's
 filesystem exports and `os.pl` its environment and shell surface, with the
 side effects isolated in module-owned Node adapters. `crypto.pl` exposes
@@ -5601,7 +5602,7 @@ UUID, and the same initial seed reproduces the sequence.
 <!-- eyeprolog-predicate-reference:start -->
 ### Complete predicate indicator reference
 
-The normal EyeProlog surface contains **533 distinct predicate indicators**: 129 core registry indicators plus 406 bundled-library indicators, with `phrase/2` and `phrase/3` present in both layers and therefore counted once.
+The normal EyeProlog surface contains **534 distinct predicate indicators**: 129 core registry indicators plus 407 bundled-library indicators, with `phrase/2` and `phrase/3` present in both layers and therefore counted once.
 
 Each entry is a compact contract. `+` marks a principal input, `-` a principal output, and `?` an argument that may be supplied or produced. These are documented operating modes rather than parser-enforced mode declarations. **Solutions** uses `det`, `semidet`, `multi`, `nondet`, `delayed`, `meta`, `mode-dependent`, `declaration`, or `terminal`; `meta` means the solution behavior depends materially on a called goal.
 
@@ -5639,23 +5640,23 @@ Each indicator links directly to its contract.
 
 **N:** [`neighbors/3`](#predicate-reference-0329) · [`neighbours/3`](#predicate-reference-0330) · [`nl/0`](#predicate-reference-0331) · [`nl/1`](#predicate-reference-0332) · [`nodebug/1`](#predicate-reference-0333) · [`nonvar/1`](#predicate-reference-0334) · [`not_si/1`](#predicate-reference-0335) · [`nth0/3`](#predicate-reference-0336) · [`nth0/4`](#predicate-reference-0337) · [`nth1/3`](#predicate-reference-0338) · [`nth1/4`](#predicate-reference-0339) · [`number_chars/2`](#predicate-reference-0340) · [`number_codes/2`](#predicate-reference-0341) · [`number_string/2`](#predicate-reference-0342) · [`number_to_rational/2`](#predicate-reference-0343) · [`number_to_rational/3`](#predicate-reference-0344) · [`number/1`](#predicate-reference-0345) · [`numbervars/3`](#predicate-reference-0346) · [`numlist/2`](#predicate-reference-0347) · [`numlist/3`](#predicate-reference-0348) · [`nvalue/2`](#predicate-reference-0349)
 
-**O:** [`once/1`](#predicate-reference-0350) · [`op/3`](#predicate-reference-0351) · [`open/3`](#predicate-reference-0352) · [`open/4`](#predicate-reference-0353) · [`ord_add_element/3`](#predicate-reference-0354) · [`ord_del_element/3`](#predicate-reference-0355) · [`ord_disjoint/2`](#predicate-reference-0356) · [`ord_empty/1`](#predicate-reference-0357) · [`ord_intersect/2`](#predicate-reference-0358) · [`ord_intersect/3`](#predicate-reference-0359) · [`ord_intersection/2`](#predicate-reference-0360) · [`ord_intersection/3`](#predicate-reference-0361) · [`ord_intersection/4`](#predicate-reference-0362) · [`ord_list_to_assoc/2`](#predicate-reference-0363) · [`ord_memberchk/2`](#predicate-reference-0364) · [`ord_selectchk/3`](#predicate-reference-0365) · [`ord_seteq/2`](#predicate-reference-0366) · [`ord_subset/2`](#predicate-reference-0367) · [`ord_subtract/3`](#predicate-reference-0368) · [`ord_symdiff/3`](#predicate-reference-0369) · [`ord_union/2`](#predicate-reference-0370) · [`ord_union/3`](#predicate-reference-0371) · [`ord_union/4`](#predicate-reference-0372)
+**O:** [`once/1`](#predicate-reference-0350) · [`op/3`](#predicate-reference-0351) · [`open_string/2`](#predicate-reference-0352) · [`open/3`](#predicate-reference-0353) · [`open/4`](#predicate-reference-0354) · [`ord_add_element/3`](#predicate-reference-0355) · [`ord_del_element/3`](#predicate-reference-0356) · [`ord_disjoint/2`](#predicate-reference-0357) · [`ord_empty/1`](#predicate-reference-0358) · [`ord_intersect/2`](#predicate-reference-0359) · [`ord_intersect/3`](#predicate-reference-0360) · [`ord_intersection/2`](#predicate-reference-0361) · [`ord_intersection/3`](#predicate-reference-0362) · [`ord_intersection/4`](#predicate-reference-0363) · [`ord_list_to_assoc/2`](#predicate-reference-0364) · [`ord_memberchk/2`](#predicate-reference-0365) · [`ord_selectchk/3`](#predicate-reference-0366) · [`ord_seteq/2`](#predicate-reference-0367) · [`ord_subset/2`](#predicate-reference-0368) · [`ord_subtract/3`](#predicate-reference-0369) · [`ord_symdiff/3`](#predicate-reference-0370) · [`ord_union/2`](#predicate-reference-0371) · [`ord_union/3`](#predicate-reference-0372) · [`ord_union/4`](#predicate-reference-0373)
 
-**P:** [`pairs_keys_values/3`](#predicate-reference-0373) · [`pairs_keys/2`](#predicate-reference-0374) · [`pairs_values/2`](#predicate-reference-0375) · [`partial_string_tail/2`](#predicate-reference-0376) · [`partial_string/1`](#predicate-reference-0377) · [`partial_string/3`](#predicate-reference-0378) · [`path_canonical/2`](#predicate-reference-0379) · [`path_segments/2`](#predicate-reference-0380) · [`peek_byte/1`](#predicate-reference-0381) · [`peek_byte/2`](#predicate-reference-0382) · [`peek_char/1`](#predicate-reference-0383) · [`peek_char/2`](#predicate-reference-0384) · [`peek_code/1`](#predicate-reference-0385) · [`peek_code/2`](#predicate-reference-0386) · [`permutation/2`](#predicate-reference-0387) · [`phrase_from_file/2`](#predicate-reference-0388) · [`phrase_from_file/3`](#predicate-reference-0389) · [`phrase_from_stream/2`](#predicate-reference-0390) · [`phrase_to_file/2`](#predicate-reference-0391) · [`phrase_to_file/3`](#predicate-reference-0392) · [`phrase_to_stream/2`](#predicate-reference-0393) · [`phrase/2`](#predicate-reference-0394) · [`phrase/3`](#predicate-reference-0395) · [`phrase/4`](#predicate-reference-0396) · [`phrase/5`](#predicate-reference-0397) · [`pid/1`](#predicate-reference-0398) · [`popcount/2`](#predicate-reference-0399) · [`portray_clause_/3`](#predicate-reference-0400) · [`portray_clause/1`](#predicate-reference-0401) · [`portray_clause/2`](#predicate-reference-0402) · [`put_assoc/4`](#predicate-reference-0403) · [`put_attr/3`](#predicate-reference-0404) · [`put_atts/2`](#predicate-reference-0405) · [`put_byte/1`](#predicate-reference-0406) · [`put_byte/2`](#predicate-reference-0407) · [`put_char/1`](#predicate-reference-0408) · [`put_char/2`](#predicate-reference-0409) · [`put_code/1`](#predicate-reference-0410) · [`put_code/2`](#predicate-reference-0411)
+**P:** [`pairs_keys_values/3`](#predicate-reference-0374) · [`pairs_keys/2`](#predicate-reference-0375) · [`pairs_values/2`](#predicate-reference-0376) · [`partial_string_tail/2`](#predicate-reference-0377) · [`partial_string/1`](#predicate-reference-0378) · [`partial_string/3`](#predicate-reference-0379) · [`path_canonical/2`](#predicate-reference-0380) · [`path_segments/2`](#predicate-reference-0381) · [`peek_byte/1`](#predicate-reference-0382) · [`peek_byte/2`](#predicate-reference-0383) · [`peek_char/1`](#predicate-reference-0384) · [`peek_char/2`](#predicate-reference-0385) · [`peek_code/1`](#predicate-reference-0386) · [`peek_code/2`](#predicate-reference-0387) · [`permutation/2`](#predicate-reference-0388) · [`phrase_from_file/2`](#predicate-reference-0389) · [`phrase_from_file/3`](#predicate-reference-0390) · [`phrase_from_stream/2`](#predicate-reference-0391) · [`phrase_to_file/2`](#predicate-reference-0392) · [`phrase_to_file/3`](#predicate-reference-0393) · [`phrase_to_stream/2`](#predicate-reference-0394) · [`phrase/2`](#predicate-reference-0395) · [`phrase/3`](#predicate-reference-0396) · [`phrase/4`](#predicate-reference-0397) · [`phrase/5`](#predicate-reference-0398) · [`pid/1`](#predicate-reference-0399) · [`popcount/2`](#predicate-reference-0400) · [`portray_clause_/3`](#predicate-reference-0401) · [`portray_clause/1`](#predicate-reference-0402) · [`portray_clause/2`](#predicate-reference-0403) · [`put_assoc/4`](#predicate-reference-0404) · [`put_attr/3`](#predicate-reference-0405) · [`put_atts/2`](#predicate-reference-0406) · [`put_byte/1`](#predicate-reference-0407) · [`put_byte/2`](#predicate-reference-0408) · [`put_char/1`](#predicate-reference-0409) · [`put_char/2`](#predicate-reference-0410) · [`put_code/1`](#predicate-reference-0411) · [`put_code/2`](#predicate-reference-0412)
 
-**R:** [`random_integer/3`](#predicate-reference-0412) · [`random_labeling/2`](#predicate-reference-0413) · [`random/1`](#predicate-reference-0414) · [`random/3`](#predicate-reference-0415) · [`rational_numerator_denominator/3`](#predicate-reference-0416) · [`raw_argv/1`](#predicate-reference-0417) · [`reachable/3`](#predicate-reference-0418) · [`read_from_chars/2`](#predicate-reference-0419) · [`read_term_from_chars/3`](#predicate-reference-0420) · [`read_term/2`](#predicate-reference-0421) · [`read_term/3`](#predicate-reference-0422) · [`read/1`](#predicate-reference-0423) · [`read/2`](#predicate-reference-0424) · [`rename_file/2`](#predicate-reference-0425) · [`repeat/0`](#predicate-reference-0426) · [`repeat/1`](#predicate-reference-0427) · [`replace/4`](#predicate-reference-0428) · [`representation_error/1`](#predicate-reference-0429) · [`reset_gensym/1`](#predicate-reference-0430) · [`resource_error/1`](#predicate-reference-0431) · [`resource_error/2`](#predicate-reference-0432) · [`retract/1`](#predicate-reference-0433) · [`retractall/1`](#predicate-reference-0434) · [`reverse/2`](#predicate-reference-0435)
+**R:** [`random_integer/3`](#predicate-reference-0413) · [`random_labeling/2`](#predicate-reference-0414) · [`random/1`](#predicate-reference-0415) · [`random/3`](#predicate-reference-0416) · [`rational_numerator_denominator/3`](#predicate-reference-0417) · [`raw_argv/1`](#predicate-reference-0418) · [`reachable/3`](#predicate-reference-0419) · [`read_from_chars/2`](#predicate-reference-0420) · [`read_term_from_chars/3`](#predicate-reference-0421) · [`read_term/2`](#predicate-reference-0422) · [`read_term/3`](#predicate-reference-0423) · [`read/1`](#predicate-reference-0424) · [`read/2`](#predicate-reference-0425) · [`rename_file/2`](#predicate-reference-0426) · [`repeat/0`](#predicate-reference-0427) · [`repeat/1`](#predicate-reference-0428) · [`replace/4`](#predicate-reference-0429) · [`representation_error/1`](#predicate-reference-0430) · [`reset_gensym/1`](#predicate-reference-0431) · [`resource_error/1`](#predicate-reference-0432) · [`resource_error/2`](#predicate-reference-0433) · [`retract/1`](#predicate-reference-0434) · [`retractall/1`](#predicate-reference-0435) · [`reverse/2`](#predicate-reference-0436)
 
-**S:** [`same_length/2`](#predicate-reference-0436) · [`sat_count/2`](#predicate-reference-0437) · [`sat/1`](#predicate-reference-0438) · [`scalar_product/4`](#predicate-reference-0439) · [`select/3`](#predicate-reference-0440) · [`selectchk/3`](#predicate-reference-0441) · [`seq/3`](#predicate-reference-0442) · [`seqq/3`](#predicate-reference-0443) · [`serialized/2`](#predicate-reference-0444) · [`set_input/1`](#predicate-reference-0445) · [`set_nth0/4`](#predicate-reference-0446) · [`set_output/1`](#predicate-reference-0447) · [`set_prolog_flag/2`](#predicate-reference-0448) · [`set_random/1`](#predicate-reference-0449) · [`set_stream_position/2`](#predicate-reference-0450) · [`setenv/2`](#predicate-reference-0451) · [`setof/3`](#predicate-reference-0452) · [`setup_call_cleanup/3`](#predicate-reference-0453) · [`shell/1`](#predicate-reference-0454) · [`shell/2`](#predicate-reference-0455) · [`sleep/1`](#predicate-reference-0456) · [`slice/4`](#predicate-reference-0457) · [`smallest_divisor_from/3`](#predicate-reference-0458) · [`socket_client_open/3`](#predicate-reference-0459) · [`socket_server_accept/4`](#predicate-reference-0460) · [`socket_server_close/1`](#predicate-reference-0461) · [`socket_server_open/2`](#predicate-reference-0462) · [`sort/2`](#predicate-reference-0463) · [`split/3`](#predicate-reference-0464) · [`stable/1`](#predicate-reference-0465) · [`start_tabling/2`](#predicate-reference-0466) · [`statistics/2`](#predicate-reference-0467) · [`stream_property/2`](#predicate-reference-0468) · [`string_concat/3`](#predicate-reference-0469) · [`sub_atom/5`](#predicate-reference-0470) · [`substring/4`](#predicate-reference-0471) · [`subsumes_term/2`](#predicate-reference-0472) · [`subtract/3`](#predicate-reference-0473) · [`succ/2`](#predicate-reference-0474) · [`sum_list/2`](#predicate-reference-0475) · [`sum/3`](#predicate-reference-0476) · [`sumall/3`](#predicate-reference-0477)
+**S:** [`same_length/2`](#predicate-reference-0437) · [`sat_count/2`](#predicate-reference-0438) · [`sat/1`](#predicate-reference-0439) · [`scalar_product/4`](#predicate-reference-0440) · [`select/3`](#predicate-reference-0441) · [`selectchk/3`](#predicate-reference-0442) · [`seq/3`](#predicate-reference-0443) · [`seqq/3`](#predicate-reference-0444) · [`serialized/2`](#predicate-reference-0445) · [`set_input/1`](#predicate-reference-0446) · [`set_nth0/4`](#predicate-reference-0447) · [`set_output/1`](#predicate-reference-0448) · [`set_prolog_flag/2`](#predicate-reference-0449) · [`set_random/1`](#predicate-reference-0450) · [`set_stream_position/2`](#predicate-reference-0451) · [`setenv/2`](#predicate-reference-0452) · [`setof/3`](#predicate-reference-0453) · [`setup_call_cleanup/3`](#predicate-reference-0454) · [`shell/1`](#predicate-reference-0455) · [`shell/2`](#predicate-reference-0456) · [`sleep/1`](#predicate-reference-0457) · [`slice/4`](#predicate-reference-0458) · [`smallest_divisor_from/3`](#predicate-reference-0459) · [`socket_client_open/3`](#predicate-reference-0460) · [`socket_server_accept/4`](#predicate-reference-0461) · [`socket_server_close/1`](#predicate-reference-0462) · [`socket_server_open/2`](#predicate-reference-0463) · [`sort/2`](#predicate-reference-0464) · [`split/3`](#predicate-reference-0465) · [`stable/1`](#predicate-reference-0466) · [`start_tabling/2`](#predicate-reference-0467) · [`statistics/2`](#predicate-reference-0468) · [`stream_property/2`](#predicate-reference-0469) · [`string_concat/3`](#predicate-reference-0470) · [`sub_atom/5`](#predicate-reference-0471) · [`substring/4`](#predicate-reference-0472) · [`subsumes_term/2`](#predicate-reference-0473) · [`subtract/3`](#predicate-reference-0474) · [`succ/2`](#predicate-reference-0475) · [`sum_list/2`](#predicate-reference-0476) · [`sum/3`](#predicate-reference-0477) · [`sumall/3`](#predicate-reference-0478)
 
-**T:** [`take/3`](#predicate-reference-0478) · [`tasklist/2`](#predicate-reference-0479) · [`tasklist/3`](#predicate-reference-0480) · [`tasklist/4`](#predicate-reference-0481) · [`tasklist/5`](#predicate-reference-0482) · [`tasklist/6`](#predicate-reference-0483) · [`tasklist/7`](#predicate-reference-0484) · [`tasklist/8`](#predicate-reference-0485) · [`taut/2`](#predicate-reference-0486) · [`term_attributed_variables/2`](#predicate-reference-0487) · [`term_si/1`](#predicate-reference-0488) · [`term_string/2`](#predicate-reference-0489) · [`term_variables/2`](#predicate-reference-0490) · [`tfilter/3`](#predicate-reference-0491) · [`throw/1`](#predicate-reference-0492) · [`time/1`](#predicate-reference-0493) · [`tmember_t/3`](#predicate-reference-0494) · [`tmember/2`](#predicate-reference-0495) · [`top_sort/2`](#predicate-reference-0496) · [`top_sort/3`](#predicate-reference-0497) · [`tpartition/4`](#predicate-reference-0498) · [`transitive_closure/2`](#predicate-reference-0499) · [`transpose_ugraph/2`](#predicate-reference-0500) · [`transpose/2`](#predicate-reference-0501) · [`trim/2`](#predicate-reference-0502) · [`true/0`](#predicate-reference-0503) · [`tuples_in/2`](#predicate-reference-0504) · [`type_error/2`](#predicate-reference-0505) · [`type_error/3`](#predicate-reference-0506)
+**T:** [`take/3`](#predicate-reference-0479) · [`tasklist/2`](#predicate-reference-0480) · [`tasklist/3`](#predicate-reference-0481) · [`tasklist/4`](#predicate-reference-0482) · [`tasklist/5`](#predicate-reference-0483) · [`tasklist/6`](#predicate-reference-0484) · [`tasklist/7`](#predicate-reference-0485) · [`tasklist/8`](#predicate-reference-0486) · [`taut/2`](#predicate-reference-0487) · [`term_attributed_variables/2`](#predicate-reference-0488) · [`term_si/1`](#predicate-reference-0489) · [`term_string/2`](#predicate-reference-0490) · [`term_variables/2`](#predicate-reference-0491) · [`tfilter/3`](#predicate-reference-0492) · [`throw/1`](#predicate-reference-0493) · [`time/1`](#predicate-reference-0494) · [`tmember_t/3`](#predicate-reference-0495) · [`tmember/2`](#predicate-reference-0496) · [`top_sort/2`](#predicate-reference-0497) · [`top_sort/3`](#predicate-reference-0498) · [`tpartition/4`](#predicate-reference-0499) · [`transitive_closure/2`](#predicate-reference-0500) · [`transpose_ugraph/2`](#predicate-reference-0501) · [`transpose/2`](#predicate-reference-0502) · [`trim/2`](#predicate-reference-0503) · [`true/0`](#predicate-reference-0504) · [`tuples_in/2`](#predicate-reference-0505) · [`type_error/2`](#predicate-reference-0506) · [`type_error/3`](#predicate-reference-0507)
 
-**U:** [`ugraph_union/3`](#predicate-reference-0507) · [`unify_with_occurs_check/2`](#predicate-reference-0508) · [`union/3`](#predicate-reference-0509) · [`unsetenv/1`](#predicate-reference-0510) · [`uppercase/2`](#predicate-reference-0511) · [`uuid_string/2`](#predicate-reference-0512) · [`uuid/3`](#predicate-reference-0513) · [`uuidv4_string/1`](#predicate-reference-0514) · [`uuidv4/1`](#predicate-reference-0515)
+**U:** [`ugraph_union/3`](#predicate-reference-0508) · [`unify_with_occurs_check/2`](#predicate-reference-0509) · [`union/3`](#predicate-reference-0510) · [`unsetenv/1`](#predicate-reference-0511) · [`uppercase/2`](#predicate-reference-0512) · [`uuid_string/2`](#predicate-reference-0513) · [`uuid/3`](#predicate-reference-0514) · [`uuidv4_string/1`](#predicate-reference-0515) · [`uuidv4/1`](#predicate-reference-0516)
 
-**V:** [`var/1`](#predicate-reference-0516) · [`variant/2`](#predicate-reference-0517) · [`vertices_edges_to_ugraph/3`](#predicate-reference-0518) · [`vertices/2`](#predicate-reference-0519)
+**V:** [`var/1`](#predicate-reference-0517) · [`variant/2`](#predicate-reference-0518) · [`vertices_edges_to_ugraph/3`](#predicate-reference-0519) · [`vertices/2`](#predicate-reference-0520)
 
-**W:** [`weighted_maximum/3`](#predicate-reference-0520) · [`when_si/2`](#predicate-reference-0521) · [`when/2`](#predicate-reference-0522) · [`working_directory/2`](#predicate-reference-0523) · [`write_canonical/1`](#predicate-reference-0524) · [`write_canonical/2`](#predicate-reference-0525) · [`write_term_to_chars/3`](#predicate-reference-0526) · [`write_term/2`](#predicate-reference-0527) · [`write_term/3`](#predicate-reference-0528) · [`write/1`](#predicate-reference-0529) · [`write/2`](#predicate-reference-0530) · [`writeq/1`](#predicate-reference-0531) · [`writeq/2`](#predicate-reference-0532)
+**W:** [`weighted_maximum/3`](#predicate-reference-0521) · [`when_si/2`](#predicate-reference-0522) · [`when/2`](#predicate-reference-0523) · [`working_directory/2`](#predicate-reference-0524) · [`write_canonical/1`](#predicate-reference-0525) · [`write_canonical/2`](#predicate-reference-0526) · [`write_term_to_chars/3`](#predicate-reference-0527) · [`write_term/2`](#predicate-reference-0528) · [`write_term/3`](#predicate-reference-0529) · [`write/1`](#predicate-reference-0530) · [`write/2`](#predicate-reference-0531) · [`writeq/1`](#predicate-reference-0532) · [`writeq/2`](#predicate-reference-0533)
 
-**Z:** [`zcompare/3`](#predicate-reference-0533)
+**Z:** [`zcompare/3`](#predicate-reference-0534)
 
 #### Predicate reference — Symbols
 
@@ -7109,754 +7110,758 @@ Each indicator links directly to its contract.
   **Call:** `op(+Priority,+Specifier,+NameOrNames)`  
   **Contract:** Defines, replaces, or removes operator declarations in the current program.
 <a id="predicate-reference-0352"></a>
+- **`open_string/2`** — `library(charsio)` · **`det`**  
+  **Call:** `open_string(+Text,-Stream)`  
+  **Contract:** Opens a text input stream that reads Text, an atom, character list or code list.
+<a id="predicate-reference-0353"></a>
 - **`open/3`** — `ISO core` · **`det`**  
   **Call:** `open(+SourceSink,+Mode,-Stream)`  
   **Contract:** Opens SourceSink in Mode and returns a stream handle.
-<a id="predicate-reference-0353"></a>
+<a id="predicate-reference-0354"></a>
 - **`open/4`** — `ISO core` · **`det`**  
   **Call:** `open(+SourceSink,+Mode,-Stream,+Options)`  
   **Contract:** Opens SourceSink in Mode with validated stream Options and returns a stream handle.
-<a id="predicate-reference-0354"></a>
+<a id="predicate-reference-0355"></a>
 - **`ord_add_element/3`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_add_element(+Set,+Element,-NewSet)`  
   **Contract:** Inserts Element into ordered Set if absent, preserving order.
-<a id="predicate-reference-0355"></a>
+<a id="predicate-reference-0356"></a>
 - **`ord_del_element/3`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_del_element(+Set,+Element,-NewSet)`  
   **Contract:** Removes Element from ordered Set if present, preserving order.
-<a id="predicate-reference-0356"></a>
+<a id="predicate-reference-0357"></a>
 - **`ord_disjoint/2`** — `library(ordsets)` · **`semidet`**  
   **Call:** `ord_disjoint(+A,+B)`  
   **Contract:** Succeeds iff ordered sets A and B have no common element.
-<a id="predicate-reference-0357"></a>
+<a id="predicate-reference-0358"></a>
 - **`ord_empty/1`** — `library(ordsets)` · **`semidet`**  
   **Call:** `ord_empty(?Set)`  
   **Contract:** Succeeds exactly when Set is the empty ordered set [].
-<a id="predicate-reference-0358"></a>
+<a id="predicate-reference-0359"></a>
 - **`ord_intersect/2`** — `library(ordsets)` · **`semidet`**  
   **Call:** `ord_intersect(+A,+B)`  
   **Contract:** Succeeds iff ordered sets A and B have a nonempty intersection.
-<a id="predicate-reference-0359"></a>
+<a id="predicate-reference-0360"></a>
 - **`ord_intersect/3`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_intersect(+A,+B,-Intersection)`  
   **Contract:** Computes the ordered-set intersection of A and B.
-<a id="predicate-reference-0360"></a>
+<a id="predicate-reference-0361"></a>
 - **`ord_intersection/2`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_intersection(+Sets,-Intersection)`  
   **Contract:** Computes the intersection of a list of ordered sets.
-<a id="predicate-reference-0361"></a>
+<a id="predicate-reference-0362"></a>
 - **`ord_intersection/3`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_intersection(+A,+B,-Intersection)`  
   **Contract:** Computes the ordered-set intersection of A and B.
-<a id="predicate-reference-0362"></a>
+<a id="predicate-reference-0363"></a>
 - **`ord_intersection/4`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_intersection(+A,+B,-Intersection,-Difference)`  
   **Contract:** Computes A intersect B and the elements of A outside B in one traversal.
-<a id="predicate-reference-0363"></a>
+<a id="predicate-reference-0364"></a>
 - **`ord_list_to_assoc/2`** — `library(assoc)` · **`det`**  
   **Call:** `ord_list_to_assoc(+Pairs,-Assoc)`  
   **Contract:** Builds an association tree from an already key-ordered pair list.
-<a id="predicate-reference-0364"></a>
+<a id="predicate-reference-0365"></a>
 - **`ord_memberchk/2`** — `library(ordsets)` · **`semidet`**  
   **Call:** `ord_memberchk(+Element,+Set)`  
   **Contract:** Tests Element membership using ordered-set comparison and early termination.
-<a id="predicate-reference-0365"></a>
+<a id="predicate-reference-0366"></a>
 - **`ord_selectchk/3`** — `library(ordsets)` · **`semidet`**  
   **Call:** `ord_selectchk(+Element,+Set,?Rest)`  
   **Contract:** Checks membership of Element in ordered Set and returns Rest with that element removed.
-<a id="predicate-reference-0366"></a>
+<a id="predicate-reference-0367"></a>
 - **`ord_seteq/2`** — `library(ordsets)` · **`semidet`**  
   **Call:** `ord_seteq(+A,+B)`  
   **Contract:** Succeeds iff ordered sets A and B contain exactly the same elements.
-<a id="predicate-reference-0367"></a>
+<a id="predicate-reference-0368"></a>
 - **`ord_subset/2`** — `library(ordsets)` · **`semidet`**  
   **Call:** `ord_subset(+Sub,+Super)`  
   **Contract:** Succeeds iff every element of ordered Sub is present in ordered Super.
-<a id="predicate-reference-0368"></a>
+<a id="predicate-reference-0369"></a>
 - **`ord_subtract/3`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_subtract(+Set,+Delete,-Remaining)`  
   **Contract:** Computes ordered Set minus every element of ordered Delete.
-<a id="predicate-reference-0369"></a>
+<a id="predicate-reference-0370"></a>
 - **`ord_symdiff/3`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_symdiff(+A,+B,-Difference)`  
   **Contract:** Computes the symmetric difference of ordered sets A and B.
-<a id="predicate-reference-0370"></a>
+<a id="predicate-reference-0371"></a>
 - **`ord_union/2`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_union(+Sets,-Union)`  
   **Contract:** Computes the union of a list of ordered sets.
-<a id="predicate-reference-0371"></a>
+<a id="predicate-reference-0372"></a>
 - **`ord_union/3`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_union(+A,+B,-Union)`  
   **Contract:** Computes the ordered-set union of A and B.
-<a id="predicate-reference-0372"></a>
+<a id="predicate-reference-0373"></a>
 - **`ord_union/4`** — `library(ordsets)` · **`det`**  
   **Call:** `ord_union(+A,+B,-Union,-New)`  
   **Contract:** Computes Union and the elements contributed by one side according to the library's four-argument contract.
 
 #### Predicate reference — P
 
-<a id="predicate-reference-0373"></a>
+<a id="predicate-reference-0374"></a>
 - **`pairs_keys_values/3`** — `library(pairs)` · **`mode-dependent`**  
   **Call:** `pairs_keys_values(?Pairs,?Keys,?Values)`  
   **Contract:** Relates a list of Key-Value pairs to the corresponding Keys and Values lists.
-<a id="predicate-reference-0374"></a>
+<a id="predicate-reference-0375"></a>
 - **`pairs_keys/2`** — `library(pairs)` · **`det`**  
   **Call:** `pairs_keys(+Pairs,-Keys)`  
   **Contract:** Projects the keys of Pairs in order.
-<a id="predicate-reference-0375"></a>
+<a id="predicate-reference-0376"></a>
 - **`pairs_values/2`** — `library(pairs)` · **`det`**  
   **Call:** `pairs_values(+Pairs,-Values)`  
   **Contract:** Projects the values of Pairs in order.
-<a id="predicate-reference-0376"></a>
+<a id="predicate-reference-0377"></a>
 - **`partial_string_tail/2`** — `library(iso_ext)` · **`semidet`**  
   **Call:** `partial_string_tail(+Term,?Tail)`  
   **Contract:** Relates a partial string to its open tail.
-<a id="predicate-reference-0377"></a>
+<a id="predicate-reference-0378"></a>
 - **`partial_string/1`** — `library(iso_ext)` · **`semidet`**  
   **Call:** `partial_string(?Term)`  
   **Contract:** Succeeds iff Term has the library's partial-string/list representation.
-<a id="predicate-reference-0378"></a>
+<a id="predicate-reference-0379"></a>
 - **`partial_string/3`** — `library(iso_ext)` · **`mode-dependent`**  
   **Call:** `partial_string(?Term,?Chars,?Tail)`  
   **Contract:** Relates a partial-string term to its character prefix Chars and open Tail.
-<a id="predicate-reference-0379"></a>
+<a id="predicate-reference-0380"></a>
 - **`path_canonical/2`** — `library(files)` · **`det`**  
   **Call:** `path_canonical(+Path,-Canonical)`  
   **Contract:** Returns the canonicalized host path corresponding to Path.
-<a id="predicate-reference-0380"></a>
+<a id="predicate-reference-0381"></a>
 - **`path_segments/2`** — `library(files)` · **`mode-dependent`**  
   **Call:** `path_segments(?Path,?Segments)`  
   **Contract:** Relates a filesystem path to its component segments.
-<a id="predicate-reference-0381"></a>
+<a id="predicate-reference-0382"></a>
 - **`peek_byte/1`** — `ISO core` · **`det`**  
   **Call:** `peek_byte(?Byte)`  
   **Contract:** Observes the next byte on the current binary input stream without consuming it.
-<a id="predicate-reference-0382"></a>
+<a id="predicate-reference-0383"></a>
 - **`peek_byte/2`** — `ISO core` · **`det`**  
   **Call:** `peek_byte(+Stream,?Byte)`  
   **Contract:** Observes the next byte on Stream without consuming it.
-<a id="predicate-reference-0383"></a>
+<a id="predicate-reference-0384"></a>
 - **`peek_char/1`** — `ISO core` · **`det`**  
   **Call:** `peek_char(?Char)`  
   **Contract:** Observes the next character on the current input stream without consuming it.
-<a id="predicate-reference-0384"></a>
+<a id="predicate-reference-0385"></a>
 - **`peek_char/2`** — `ISO core` · **`det`**  
   **Call:** `peek_char(+Stream,?Char)`  
   **Contract:** Observes the next character on Stream without consuming it.
-<a id="predicate-reference-0385"></a>
+<a id="predicate-reference-0386"></a>
 - **`peek_code/1`** — `ISO core` · **`det`**  
   **Call:** `peek_code(?Code)`  
   **Contract:** Observes the next character code on the current input stream without consuming it.
-<a id="predicate-reference-0386"></a>
+<a id="predicate-reference-0387"></a>
 - **`peek_code/2`** — `ISO core` · **`det`**  
   **Call:** `peek_code(+Stream,?Code)`  
   **Contract:** Observes the next character code on Stream without consuming it.
-<a id="predicate-reference-0387"></a>
+<a id="predicate-reference-0388"></a>
 - **`permutation/2`** — `library(lists)` · **`nondet`**  
   **Call:** `permutation(?List,?Permutation)`  
   **Contract:** Relates two proper lists that are permutations of one another, enumerating permutations in select/3 order.
-<a id="predicate-reference-0388"></a>
+<a id="predicate-reference-0389"></a>
 - **`phrase_from_file/2`** — `library(pio)` · **`semidet`**  
   **Call:** `phrase_from_file(+Grammar,+Path)`  
   **Contract:** Reads Path as characters and succeeds iff Grammar consumes the complete content.
-<a id="predicate-reference-0389"></a>
+<a id="predicate-reference-0390"></a>
 - **`phrase_from_file/3`** — `library(pio)` · **`semidet`**  
   **Call:** `phrase_from_file(+Grammar,+Path,+Options)`  
   **Contract:** Reads Path with Options and succeeds iff Grammar consumes the complete content.
-<a id="predicate-reference-0390"></a>
+<a id="predicate-reference-0391"></a>
 - **`phrase_from_stream/2`** — `library(pio)` · **`semidet`**  
   **Call:** `phrase_from_stream(+Grammar,+Stream)`  
   **Contract:** Reads Stream as characters and succeeds iff Grammar consumes the complete content.
-<a id="predicate-reference-0391"></a>
+<a id="predicate-reference-0392"></a>
 - **`phrase_to_file/2`** — `library(pio)` · **`semidet`**  
   **Call:** `phrase_to_file(+Grammar,+Path)`  
   **Contract:** Generates characters with Grammar and writes them to Path.
-<a id="predicate-reference-0392"></a>
+<a id="predicate-reference-0393"></a>
 - **`phrase_to_file/3`** — `library(pio)` · **`semidet`**  
   **Call:** `phrase_to_file(+Grammar,+Path,+Options)`  
   **Contract:** Generates characters with Grammar and writes them to Path according to Options.
-<a id="predicate-reference-0393"></a>
+<a id="predicate-reference-0394"></a>
 - **`phrase_to_stream/2`** — `library(pio)` · **`semidet`**  
   **Call:** `phrase_to_stream(+Grammar,+Stream)`  
   **Contract:** Generates characters with Grammar and writes them to Stream.
-<a id="predicate-reference-0394"></a>
+<a id="predicate-reference-0395"></a>
 - **`phrase/2`** — `ISO core + library(dcgs)` · **`mode-dependent`**  
   **Call:** `phrase(+Body,?Sequence)`  
   **Contract:** Runs a DCG Body over Sequence and requires complete consumption.
-<a id="predicate-reference-0395"></a>
+<a id="predicate-reference-0396"></a>
 - **`phrase/3`** — `ISO core + library(dcgs)` · **`mode-dependent`**  
   **Call:** `phrase(+Body,?Sequence,?Rest)`  
   **Contract:** Runs a DCG Body over Sequence and relates Rest to the unconsumed suffix.
-<a id="predicate-reference-0396"></a>
+<a id="predicate-reference-0397"></a>
 - **`phrase/4`** — `library(dcgs)` · **`mode-dependent`**  
   **Call:** `phrase(+Body,?S0,?S,?A1)`  
   **Contract:** Calls the parameterized DCG Body with one additional argument and the difference-list pair S0,S.
-<a id="predicate-reference-0397"></a>
+<a id="predicate-reference-0398"></a>
 - **`phrase/5`** — `library(dcgs)` · **`mode-dependent`**  
   **Call:** `phrase(+Body,?S0,?S,?A1,?A2)`  
   **Contract:** Calls the parameterized DCG Body with two additional arguments and the difference-list pair S0,S.
-<a id="predicate-reference-0398"></a>
+<a id="predicate-reference-0399"></a>
 - **`pid/1`** — `library(os)` · **`det`**  
   **Call:** `pid(-Pid)`  
   **Contract:** Returns the host process identifier.
-<a id="predicate-reference-0399"></a>
+<a id="predicate-reference-0400"></a>
 - **`popcount/2`** — `library(arithmetic)` · **`det`**  
   **Call:** `popcount(+Integer,-Count)`  
   **Contract:** Counts the set bits in the nonnegative integer representation.
-<a id="predicate-reference-0400"></a>
+<a id="predicate-reference-0401"></a>
 - **`portray_clause_/3`** — `library(format)` · **`det`**  
   **Call:** `portray_clause_(+Clause,?S0,?S)`  
   **Contract:** Expanded DCG form of portray_clause_//1 producing clause text between S0 and S.
-<a id="predicate-reference-0401"></a>
+<a id="predicate-reference-0402"></a>
 - **`portray_clause/1`** — `library(format)` · **`det`**  
   **Call:** `portray_clause(+Clause)`  
   **Contract:** Writes Clause in readable clause-oriented layout to the current output stream.
-<a id="predicate-reference-0402"></a>
+<a id="predicate-reference-0403"></a>
 - **`portray_clause/2`** — `library(format)` · **`det`**  
   **Call:** `portray_clause(+Stream,+Clause)`  
   **Contract:** Writes Clause in readable clause-oriented layout to Stream.
-<a id="predicate-reference-0403"></a>
+<a id="predicate-reference-0404"></a>
 - **`put_assoc/4`** — `library(assoc)` · **`det`**  
   **Call:** `put_assoc(+Key,+Assoc0,+Value,-Assoc)`  
   **Contract:** Returns Assoc equal to Assoc0 with Key inserted or replaced by Value.
-<a id="predicate-reference-0404"></a>
+<a id="predicate-reference-0405"></a>
 - **`put_attr/3`** — `library(atts)` · **`det`**  
   **Call:** `put_attr(+Var,+Module,+Value)`  
   **Contract:** Sets Module's attribute Value on Var in the current logical branch.
-<a id="predicate-reference-0405"></a>
+<a id="predicate-reference-0406"></a>
 - **`put_atts/2`** — `library(atts)` · **`det`**  
   **Call:** `put_atts(+Var,+AttributeSpec)`  
   **Contract:** Compatibility relation that adds, replaces, or removes attributes on Var according to AttributeSpec.
-<a id="predicate-reference-0406"></a>
+<a id="predicate-reference-0407"></a>
 - **`put_byte/1`** — `ISO core` · **`det`**  
   **Call:** `put_byte(+Byte)`  
   **Contract:** Writes one byte to the current binary output stream.
-<a id="predicate-reference-0407"></a>
+<a id="predicate-reference-0408"></a>
 - **`put_byte/2`** — `ISO core` · **`det`**  
   **Call:** `put_byte(+Stream,+Byte)`  
   **Contract:** Writes one byte to Stream.
-<a id="predicate-reference-0408"></a>
+<a id="predicate-reference-0409"></a>
 - **`put_char/1`** — `ISO core` · **`det`**  
   **Call:** `put_char(+Char)`  
   **Contract:** Writes one character to the current output stream.
-<a id="predicate-reference-0409"></a>
+<a id="predicate-reference-0410"></a>
 - **`put_char/2`** — `ISO core` · **`det`**  
   **Call:** `put_char(+Stream,+Char)`  
   **Contract:** Writes one character to Stream.
-<a id="predicate-reference-0410"></a>
+<a id="predicate-reference-0411"></a>
 - **`put_code/1`** — `ISO core` · **`det`**  
   **Call:** `put_code(+Code)`  
   **Contract:** Writes one character code to the current output stream.
-<a id="predicate-reference-0411"></a>
+<a id="predicate-reference-0412"></a>
 - **`put_code/2`** — `ISO core` · **`det`**  
   **Call:** `put_code(+Stream,+Code)`  
   **Contract:** Writes one character code to Stream.
 
 #### Predicate reference — R
 
-<a id="predicate-reference-0412"></a>
+<a id="predicate-reference-0413"></a>
 - **`random_integer/3`** — `library(random)` · **`det`**  
   **Call:** `random_integer(+Lower,+Upper,-Value)`  
   **Contract:** Returns a pseudo-random integer Value in the half-open interval [Lower,Upper).
-<a id="predicate-reference-0413"></a>
+<a id="predicate-reference-0414"></a>
 - **`random_labeling/2`** — `library(clpb)` · **`nondet`**  
   **Call:** `random_labeling(+Seed,+BooleanVariables)`  
   **Contract:** Labels constrained Boolean variables in pseudo-randomized order determined by Seed.
-<a id="predicate-reference-0414"></a>
+<a id="predicate-reference-0415"></a>
 - **`random/1`** — `library(random)` · **`det`**  
   **Call:** `random(-Value)`  
   **Contract:** Advances the current Park-Miller pseudo-random state and returns Value in [0,1).
-<a id="predicate-reference-0415"></a>
+<a id="predicate-reference-0416"></a>
 - **`random/3`** — `library(random)` · **`det`**  
   **Call:** `random(+Seed0,-Value,-Seed)`  
   **Contract:** Pure state-threaded Park-Miller step: Value is in [0,1) and Seed is the successor state.
-<a id="predicate-reference-0416"></a>
+<a id="predicate-reference-0417"></a>
 - **`rational_numerator_denominator/3`** — `library(arithmetic)` · **`det`**  
   **Call:** `rational_numerator_denominator(+Rational,-Numerator,-Denominator)`  
   **Contract:** Decomposes a supported rational representation into normalized numerator and denominator.
-<a id="predicate-reference-0417"></a>
+<a id="predicate-reference-0418"></a>
 - **`raw_argv/1`** — `library(os)` · **`det`**  
   **Call:** `raw_argv(-Args)`  
   **Contract:** Returns the raw host process argument vector.
-<a id="predicate-reference-0418"></a>
+<a id="predicate-reference-0419"></a>
 - **`reachable/3`** — `library(ugraphs)` · **`det`**  
   **Call:** `reachable(+Vertex,+Graph,-Reachable)`  
   **Contract:** Returns vertices reachable from Vertex by zero or more directed edges.
-<a id="predicate-reference-0419"></a>
+<a id="predicate-reference-0420"></a>
 - **`read_from_chars/2`** — `library(charsio)` · **`det`**  
   **Call:** `read_from_chars(+Chars,?Term)`  
   **Contract:** Parses one term from character-list source using default read options.
-<a id="predicate-reference-0420"></a>
+<a id="predicate-reference-0421"></a>
 - **`read_term_from_chars/3`** — `library(charsio)` · **`det`**  
   **Call:** `read_term_from_chars(+Chars,?Term,+Options)`  
   **Contract:** Parses one term from character-list source according to Options.
-<a id="predicate-reference-0421"></a>
+<a id="predicate-reference-0422"></a>
 - **`read_term/2`** — `ISO core` · **`det`**  
   **Call:** `read_term(?Term,+Options)`  
   **Contract:** Reads one Prolog term from the current input stream using Options.
-<a id="predicate-reference-0422"></a>
+<a id="predicate-reference-0423"></a>
 - **`read_term/3`** — `ISO core` · **`det`**  
   **Call:** `read_term(+Stream,?Term,+Options)`  
   **Contract:** Reads one Prolog term from Stream using Options.
-<a id="predicate-reference-0423"></a>
+<a id="predicate-reference-0424"></a>
 - **`read/1`** — `ISO core` · **`det`**  
   **Call:** `read(?Term)`  
   **Contract:** Reads one Prolog term from the current input stream using default read options.
-<a id="predicate-reference-0424"></a>
+<a id="predicate-reference-0425"></a>
 - **`read/2`** — `ISO core` · **`det`**  
   **Call:** `read(+Stream,?Term)`  
   **Contract:** Reads one Prolog term from Stream using default read options.
-<a id="predicate-reference-0425"></a>
+<a id="predicate-reference-0426"></a>
 - **`rename_file/2`** — `library(files)` · **`det`**  
   **Call:** `rename_file(+Source,+Target)`  
   **Contract:** Renames or moves Source to Target on the host filesystem.
-<a id="predicate-reference-0426"></a>
+<a id="predicate-reference-0427"></a>
 - **`repeat/0`** — `ISO core` · **`multi`**  
   **Call:** `repeat`  
   **Contract:** Succeeds repeatedly without end, producing another solution on every backtracking step.
-<a id="predicate-reference-0427"></a>
+<a id="predicate-reference-0428"></a>
 - **`repeat/1`** — `library(between)` · **`multi`**  
   **Call:** `repeat(+Count)`  
   **Contract:** Succeeds Count times on backtracking for a nonnegative integer Count.
-<a id="predicate-reference-0428"></a>
+<a id="predicate-reference-0429"></a>
 - **`replace/4`** — `library(strings)` · **`det`**  
   **Call:** `replace(+Text,+Search,+Replacement,-Result)`  
   **Contract:** Replaces every literal occurrence of Search in Text by Replacement.
-<a id="predicate-reference-0429"></a>
+<a id="predicate-reference-0430"></a>
 - **`representation_error/1`** — `library(error)` · **`terminal`**  
   **Call:** `representation_error(+Flag)`  
   **Contract:** Raises a representation_error(Flag) exception.
-<a id="predicate-reference-0430"></a>
+<a id="predicate-reference-0431"></a>
 - **`reset_gensym/1`** — `library(gensym)` · **`det`**  
   **Call:** `reset_gensym(+Base)`  
   **Contract:** Resets the generated-atom counter associated with Base.
-<a id="predicate-reference-0431"></a>
+<a id="predicate-reference-0432"></a>
 - **`resource_error/1`** — `library(error)` · **`terminal`**  
   **Call:** `resource_error(+Resource)`  
   **Contract:** Raises a resource_error(Resource) exception.
-<a id="predicate-reference-0432"></a>
+<a id="predicate-reference-0433"></a>
 - **`resource_error/2`** — `library(error)` · **`terminal`**  
   **Call:** `resource_error(+Resource,+Context)`  
   **Contract:** Raises a resource_error(Resource) exception carrying Context.
-<a id="predicate-reference-0433"></a>
+<a id="predicate-reference-0434"></a>
 - **`retract/1`** — `ISO core` · **`nondet`**  
   **Call:** `retract(+Clause)`  
   **Contract:** Removes matching clauses from a dynamic predicate one at a time under the logical update view.
-<a id="predicate-reference-0434"></a>
+<a id="predicate-reference-0435"></a>
 - **`retractall/1`** — `ISO core` · **`det`**  
   **Call:** `retractall(+Head)`  
   **Contract:** Removes every dynamic clause whose head matches Head while retaining the empty dynamic procedure.
-<a id="predicate-reference-0435"></a>
+<a id="predicate-reference-0436"></a>
 - **`reverse/2`** — `library(lists)` · **`mode-dependent`**  
   **Call:** `reverse(?List,?Reversed)`  
   **Contract:** Relates a proper list to the list containing the same elements in reverse order.
 
 #### Predicate reference — S
 
-<a id="predicate-reference-0436"></a>
+<a id="predicate-reference-0437"></a>
 - **`same_length/2`** — `library(lists)` · **`mode-dependent`**  
   **Call:** `same_length(?A,?B)`  
   **Contract:** Relates lists A and B when they have the same length, constructing a skeleton when one length is known.
-<a id="predicate-reference-0437"></a>
+<a id="predicate-reference-0438"></a>
 - **`sat_count/2`** — `library(clpb)` · **`det`**  
   **Call:** `sat_count(+BooleanExpression,-Count)`  
   **Contract:** Counts satisfying assignments of BooleanExpression.
-<a id="predicate-reference-0438"></a>
+<a id="predicate-reference-0439"></a>
 - **`sat/1`** — `library(clpb)` · **`delayed`**  
   **Call:** `sat(+BooleanExpression)`  
   **Contract:** Posts Boolean constraints represented by BooleanExpression and fails iff they are inconsistent.
-<a id="predicate-reference-0439"></a>
+<a id="predicate-reference-0440"></a>
 - **`scalar_product/4`** — `library(clpz)` · **`delayed`**  
   **Call:** `scalar_product(+Coefficients,+Vars,+Relation,+Expr)`  
   **Contract:** Constrains the scalar product of Coefficients and Vars by Relation to Expr.
-<a id="predicate-reference-0440"></a>
+<a id="predicate-reference-0441"></a>
 - **`select/3`** — `library(lists)` · **`nondet`**  
   **Call:** `select(?Item,+List,?Rest)`  
   **Contract:** Relates List to Rest after removing one occurrence that unifies with Item; alternatives remove later occurrences.
-<a id="predicate-reference-0441"></a>
+<a id="predicate-reference-0442"></a>
 - **`selectchk/3`** — `library(lists)` · **`semidet`**  
   **Call:** `selectchk(?Item,+List,?Rest)`  
   **Contract:** Like select/3 but commits to the first removable occurrence.
-<a id="predicate-reference-0442"></a>
+<a id="predicate-reference-0443"></a>
 - **`seq/3`** — `library(dcgs)` · **`mode-dependent`**  
   **Call:** `seq(?Sequence,?S0,?S)`  
   **Contract:** DCG relation that consumes or emits exactly Sequence between difference-list states S0 and S.
-<a id="predicate-reference-0443"></a>
+<a id="predicate-reference-0444"></a>
 - **`seqq/3`** — `library(dcgs)` · **`nondet`**  
   **Call:** `seqq(+Sequences,?S0,?S)`  
   **Contract:** DCG relation that chooses one sequence from Sequences and consumes or emits it between S0 and S.
-<a id="predicate-reference-0444"></a>
+<a id="predicate-reference-0445"></a>
 - **`serialized/2`** — `library(clpz)` · **`delayed`**  
   **Call:** `serialized(+Starts,+Durations)`  
   **Contract:** Constrains tasks with Starts and Durations not to overlap.
-<a id="predicate-reference-0445"></a>
+<a id="predicate-reference-0446"></a>
 - **`set_input/1`** — `ISO core` · **`det`**  
   **Call:** `set_input(+Stream)`  
   **Contract:** Makes Stream the current input stream.
-<a id="predicate-reference-0446"></a>
+<a id="predicate-reference-0447"></a>
 - **`set_nth0/4`** — `library(lists)` · **`semidet`**  
   **Call:** `set_nth0(+Index,+List,+Item,-NewList)`  
   **Contract:** Returns NewList with the existing zero-based Index replaced by Item.
-<a id="predicate-reference-0447"></a>
+<a id="predicate-reference-0448"></a>
 - **`set_output/1`** — `ISO core` · **`det`**  
   **Call:** `set_output(+Stream)`  
   **Contract:** Makes Stream the current output stream.
-<a id="predicate-reference-0448"></a>
+<a id="predicate-reference-0449"></a>
 - **`set_prolog_flag/2`** — `ISO core` · **`det`**  
   **Call:** `set_prolog_flag(+Flag,+Value)`  
   **Contract:** Sets a supported mutable Prolog flag after validating its value.
-<a id="predicate-reference-0449"></a>
+<a id="predicate-reference-0450"></a>
 - **`set_random/1`** — `library(random)` · **`det`**  
   **Call:** `set_random(+Option)`  
   **Contract:** Sets the mutable pseudo-random generator state; seed(random) chooses a time-derived seed.
-<a id="predicate-reference-0450"></a>
+<a id="predicate-reference-0451"></a>
 - **`set_stream_position/2`** — `ISO core` · **`det`**  
   **Call:** `set_stream_position(+Stream,+Position)`  
   **Contract:** Repositions a repositionable stream to Position.
-<a id="predicate-reference-0451"></a>
+<a id="predicate-reference-0452"></a>
 - **`setenv/2`** — `library(os)` · **`det`**  
   **Call:** `setenv(+Name,+Value)`  
   **Contract:** Sets the host process environment variable Name to Value.
-<a id="predicate-reference-0452"></a>
+<a id="predicate-reference-0453"></a>
 - **`setof/3`** — `ISO core` · **`nondet`**  
   **Call:** `setof(+Template,+Goal,?Set)`  
   **Contract:** Like bagof/3, but each witness group is sorted by term order with identical duplicates removed.
-<a id="predicate-reference-0453"></a>
+<a id="predicate-reference-0454"></a>
 - **`setup_call_cleanup/3`** — `library(iso_ext)` · **`meta`**  
   **Call:** `setup_call_cleanup(+Setup,+Goal,+Cleanup)`  
   **Contract:** Runs Setup once, calls Goal, and guarantees Cleanup after Goal terminates in any way.
-<a id="predicate-reference-0454"></a>
+<a id="predicate-reference-0455"></a>
 - **`shell/1`** — `library(os)` · **`semidet`**  
   **Call:** `shell(+Command)`  
   **Contract:** Runs Command in the host shell and succeeds iff it exits successfully.
-<a id="predicate-reference-0455"></a>
+<a id="predicate-reference-0456"></a>
 - **`shell/2`** — `library(os)` · **`det`**  
   **Call:** `shell(+Command,?Status)`  
   **Contract:** Runs Command in the host shell and returns its exit Status.
-<a id="predicate-reference-0456"></a>
+<a id="predicate-reference-0457"></a>
 - **`sleep/1`** — `library(time)` · **`det`**  
   **Call:** `sleep(+Seconds)`  
   **Contract:** Suspends execution for the requested finite nonnegative duration, subject to the implementation limit.
-<a id="predicate-reference-0457"></a>
+<a id="predicate-reference-0458"></a>
 - **`slice/4`** — `library(lists)` · **`semidet`**  
   **Call:** `slice(+Start,+Count,+List,-Slice)`  
   **Contract:** Returns exactly Count elements of List beginning at zero-based Start.
-<a id="predicate-reference-0458"></a>
+<a id="predicate-reference-0459"></a>
 - **`smallest_divisor_from/3`** — `library(primes)` · **`semidet`**  
   **Call:** `smallest_divisor_from(+N,+Start,-Divisor)`  
   **Contract:** Returns the least divisor of N not smaller than Start according to the module's integer primality search.
-<a id="predicate-reference-0459"></a>
+<a id="predicate-reference-0460"></a>
 - **`socket_client_open/3`** — `library(sockets)` · **`semidet`**  
   **Call:** `socket_client_open(+Address,-Stream,+Options)`  
   **Contract:** Opens a TCP connection to Address:Port and returns a bidirectional stream using the requested stream options.
-<a id="predicate-reference-0460"></a>
+<a id="predicate-reference-0461"></a>
 - **`socket_server_accept/4`** — `library(sockets)` · **`det`**  
   **Call:** `socket_server_accept(+ServerSocket,-Client,-Stream,+Options)`  
   **Contract:** Waits for the next TCP connection, returning the peer address and a bidirectional stream for that connection.
-<a id="predicate-reference-0461"></a>
+<a id="predicate-reference-0462"></a>
 - **`socket_server_close/1`** — `library(sockets)` · **`det`**  
   **Call:** `socket_server_close(+ServerSocket)`  
   **Contract:** Stops accepting new TCP connections on ServerSocket without closing streams already accepted from it.
-<a id="predicate-reference-0462"></a>
+<a id="predicate-reference-0463"></a>
 - **`socket_server_open/2`** — `library(sockets)` · **`semidet`**  
   **Call:** `socket_server_open(?Address,-ServerSocket)`  
   **Contract:** Opens a TCP listening socket; an unbound port requests an ephemeral port and is unified with the selected port.
-<a id="predicate-reference-0463"></a>
+<a id="predicate-reference-0464"></a>
 - **`sort/2`** — `ISO core` · **`det`**  
   **Call:** `sort(+List,?Sorted)`  
   **Contract:** Sorts List by standard term order and removes identical duplicates.
-<a id="predicate-reference-0464"></a>
+<a id="predicate-reference-0465"></a>
 - **`split/3`** — `library(strings)` · **`det`**  
   **Call:** `split(+Text,+Separator,-Parts)`  
   **Contract:** Splits Text at literal Separator occurrences into a proper list of atom parts.
-<a id="predicate-reference-0465"></a>
+<a id="predicate-reference-0466"></a>
 - **`stable/1`** — `library(eyelet)` · **`meta`**  
   **Call:** `stable(+Goal)`  
   **Contract:** Runs Goal to forward-rule fixed-point stability.
-<a id="predicate-reference-0466"></a>
+<a id="predicate-reference-0467"></a>
 - **`start_tabling/2`** — `library(tabling)` · **`meta`**  
   **Call:** `start_tabling(+Wrapper,+Worker)`  
   **Contract:** Compatibility entry point that executes Worker through EyeProlog's table-aware evaluation for Wrapper.
-<a id="predicate-reference-0467"></a>
+<a id="predicate-reference-0468"></a>
 - **`statistics/2`** — `library(time)` · **`det`**  
   **Call:** `statistics(+Key,?Value)`  
   **Contract:** Returns the supported runtime statistic selected by Key.
-<a id="predicate-reference-0468"></a>
+<a id="predicate-reference-0469"></a>
 - **`stream_property/2`** — `ISO core` · **`nondet`**  
   **Call:** `stream_property(?Stream,?Property)`  
   **Contract:** Enumerates supported properties of open streams, optionally filtering Stream or Property.
-<a id="predicate-reference-0469"></a>
+<a id="predicate-reference-0470"></a>
 - **`string_concat/3`** — `library(strings)` · **`nondet`**  
   **Call:** `string_concat(?Left,?Right,?Text)`  
   **Contract:** Relates Text to literal concatenation of Left and Right; with Text fixed it can enumerate splits.
-<a id="predicate-reference-0470"></a>
+<a id="predicate-reference-0471"></a>
 - **`sub_atom/5`** — `ISO core` · **`nondet`**  
   **Call:** `sub_atom(+Atom,?Before,?Length,?After,?SubAtom)`  
   **Contract:** Relates Atom to a substring, its Unicode-scalar offset, length, and remaining suffix length.
-<a id="predicate-reference-0471"></a>
+<a id="predicate-reference-0472"></a>
 - **`substring/4`** — `library(strings)` · **`semidet`**  
   **Call:** `substring(+Text,+Start,+Count,-Part)`  
   **Contract:** Extracts exactly Count characters beginning at zero-based Start from Text.
-<a id="predicate-reference-0472"></a>
+<a id="predicate-reference-0473"></a>
 - **`subsumes_term/2`** — `ISO core` · **`semidet`**  
   **Call:** `subsumes_term(+General,+Specific)`  
   **Contract:** Succeeds iff General subsumes Specific without binding either argument.
-<a id="predicate-reference-0473"></a>
+<a id="predicate-reference-0474"></a>
 - **`subtract/3`** — `library(lists)` · **`det`**  
   **Call:** `subtract(+List,+Delete,-Rest)`  
   **Contract:** Removes from List every element that unifies with some element of Delete, preserving the remaining order.
-<a id="predicate-reference-0474"></a>
+<a id="predicate-reference-0475"></a>
 - **`succ/2`** — `library(iso_ext)` · **`mode-dependent`**  
   **Call:** `succ(?N,?S)`  
   **Contract:** Relates nonnegative integers N and S when S is exactly N+1.
-<a id="predicate-reference-0475"></a>
+<a id="predicate-reference-0476"></a>
 - **`sum_list/2`** — `library(lists)` · **`det`**  
   **Call:** `sum_list(+List,-Sum)`  
   **Contract:** Evaluates and sums the numeric elements of List; the empty sum is 0.
-<a id="predicate-reference-0476"></a>
+<a id="predicate-reference-0477"></a>
 - **`sum/3`** — `library(clpz)` · **`delayed`**  
   **Call:** `sum(+Exprs,+Relation,+Expr)`  
   **Contract:** Constrains the sum of Exprs to stand in Relation (#=, #=<, etc.) to Expr.
-<a id="predicate-reference-0477"></a>
+<a id="predicate-reference-0478"></a>
 - **`sumall/3`** — `library(aggregate)` · **`det`**  
   **Call:** `sumall(+Template,+Goal,-Sum)`  
   **Contract:** Sums the numeric Template value over every solution of Goal; the empty sum is 0.
 
 #### Predicate reference — T
 
-<a id="predicate-reference-0478"></a>
+<a id="predicate-reference-0479"></a>
 - **`take/3`** — `library(lists)` · **`semidet`**  
   **Call:** `take(+Count,+List,-Prefix)`  
   **Contract:** Returns exactly the first Count elements of List; fails when List is too short.
-<a id="predicate-reference-0479"></a>
+<a id="predicate-reference-0480"></a>
 - **`tasklist/2`** — `library(lists)` · **`meta`**  
   **Call:** `tasklist(+Goal,?List1)`  
   **Contract:** Compatibility relation applying Goal pointwise over 1 list(s); EyeProlog deliberately executes these tasks sequentially.
-<a id="predicate-reference-0480"></a>
+<a id="predicate-reference-0481"></a>
 - **`tasklist/3`** — `library(lists)` · **`meta`**  
   **Call:** `tasklist(+Goal,?List1,?List2)`  
   **Contract:** Compatibility relation applying Goal pointwise over 2 list(s); EyeProlog deliberately executes these tasks sequentially.
-<a id="predicate-reference-0481"></a>
+<a id="predicate-reference-0482"></a>
 - **`tasklist/4`** — `library(lists)` · **`meta`**  
   **Call:** `tasklist(+Goal,?List1,?List2,?List3)`  
   **Contract:** Compatibility relation applying Goal pointwise over 3 list(s); EyeProlog deliberately executes these tasks sequentially.
-<a id="predicate-reference-0482"></a>
+<a id="predicate-reference-0483"></a>
 - **`tasklist/5`** — `library(lists)` · **`meta`**  
   **Call:** `tasklist(+Goal,?List1,?List2,?List3,?List4)`  
   **Contract:** Compatibility relation applying Goal pointwise over 4 list(s); EyeProlog deliberately executes these tasks sequentially.
-<a id="predicate-reference-0483"></a>
+<a id="predicate-reference-0484"></a>
 - **`tasklist/6`** — `library(lists)` · **`meta`**  
   **Call:** `tasklist(+Goal,?List1,?List2,?List3,?List4,?List5)`  
   **Contract:** Compatibility relation applying Goal pointwise over 5 list(s); EyeProlog deliberately executes these tasks sequentially.
-<a id="predicate-reference-0484"></a>
+<a id="predicate-reference-0485"></a>
 - **`tasklist/7`** — `library(lists)` · **`meta`**  
   **Call:** `tasklist(+Goal,?List1,?List2,?List3,?List4,?List5,?List6)`  
   **Contract:** Compatibility relation applying Goal pointwise over 6 list(s); EyeProlog deliberately executes these tasks sequentially.
-<a id="predicate-reference-0485"></a>
+<a id="predicate-reference-0486"></a>
 - **`tasklist/8`** — `library(lists)` · **`meta`**  
   **Call:** `tasklist(+Goal,?List1,?List2,?List3,?List4,?List5,?List6,?List7)`  
   **Contract:** Compatibility relation applying Goal pointwise over 7 list(s); EyeProlog deliberately executes these tasks sequentially.
-<a id="predicate-reference-0486"></a>
+<a id="predicate-reference-0487"></a>
 - **`taut/2`** — `library(clpb)` · **`semidet`**  
   **Call:** `taut(+BooleanExpression,?Truth)`  
   **Contract:** Determines whether the Boolean expression is a tautology or contradiction and relates Truth to the result.
-<a id="predicate-reference-0487"></a>
+<a id="predicate-reference-0488"></a>
 - **`term_attributed_variables/2`** — `library(atts)` · **`det`**  
   **Call:** `term_attributed_variables(+Term,-Vars)`  
   **Contract:** Returns the distinct attributed variables reachable in Term.
-<a id="predicate-reference-0488"></a>
+<a id="predicate-reference-0489"></a>
 - **`term_si/1`** — `library(si)` · **`semidet`**  
   **Call:** `term_si(?Term)`  
   **Contract:** Succeeds iff Term is sufficiently instantiated to be treated as term by dependent constraint code.
-<a id="predicate-reference-0489"></a>
+<a id="predicate-reference-0490"></a>
 - **`term_string/2`** — `library(strings)` · **`det`**  
   **Call:** `term_string(+Term,-Text)`  
   **Contract:** Renders a nonvariable Term to portable atom/character-list text; this implementation does not parse Text back.
-<a id="predicate-reference-0490"></a>
+<a id="predicate-reference-0491"></a>
 - **`term_variables/2`** — `ISO core` · **`det`**  
   **Call:** `term_variables(+Term,?Variables)`  
   **Contract:** Returns the distinct variables of Term in first-occurrence traversal order.
-<a id="predicate-reference-0491"></a>
+<a id="predicate-reference-0492"></a>
 - **`tfilter/3`** — `library(reif)` · **`meta`**  
   **Call:** `tfilter(+ReifiedPred,+List,-Filtered)`  
   **Contract:** Filters List by a reified predicate whose final argument is true or false.
-<a id="predicate-reference-0492"></a>
+<a id="predicate-reference-0493"></a>
 - **`throw/1`** — `ISO core` · **`terminal`**  
   **Call:** `throw(+Ball)`  
   **Contract:** Raises Ball as the current Prolog exception; Ball must be instantiated.
-<a id="predicate-reference-0493"></a>
+<a id="predicate-reference-0494"></a>
 - **`time/1`** — `library(iso_ext)` · **`meta`**  
   **Call:** `time(+Goal)`  
   **Contract:** Runs Goal and reports elapsed time, inference count, and MLips for each solution.
-<a id="predicate-reference-0494"></a>
+<a id="predicate-reference-0495"></a>
 - **`tmember_t/3`** — `library(reif)` · **`delayed`**  
   **Call:** `tmember_t(?Item,+List,?Truth)`  
   **Contract:** Reifies tmember/2 membership into Truth.
-<a id="predicate-reference-0495"></a>
+<a id="predicate-reference-0496"></a>
 - **`tmember/2`** — `library(reif)` · **`nondet`**  
   **Call:** `tmember(?Item,+List)`  
   **Contract:** Membership relation implemented through reified disequality so duplicate/unbound cases remain declarative.
-<a id="predicate-reference-0496"></a>
+<a id="predicate-reference-0497"></a>
 - **`top_sort/2`** — `library(ugraphs)` · **`semidet`**  
   **Call:** `top_sort(+Graph,-Order)`  
   **Contract:** Returns a topological ordering of an acyclic directed graph; fails when a cycle prevents one.
-<a id="predicate-reference-0497"></a>
+<a id="predicate-reference-0498"></a>
 - **`top_sort/3`** — `library(ugraphs)` · **`mode-dependent`**  
   **Call:** `top_sort(+Graph,-Order,-Rest)`  
   **Contract:** Extended topological-sort relation returning the ordered portion and the library-defined residual/cyclic portion.
-<a id="predicate-reference-0498"></a>
+<a id="predicate-reference-0499"></a>
 - **`tpartition/4`** — `library(reif)` · **`meta`**  
   **Call:** `tpartition(+ReifiedPred,+List,-True,-False)`  
   **Contract:** Partitions List into elements for which ReifiedPred yields true and false, preserving order.
-<a id="predicate-reference-0499"></a>
+<a id="predicate-reference-0500"></a>
 - **`transitive_closure/2`** — `library(ugraphs)` · **`det`**  
   **Call:** `transitive_closure(+Graph,-Closure)`  
   **Contract:** Computes the graph whose adjacency lists contain all reachable vertices.
-<a id="predicate-reference-0500"></a>
+<a id="predicate-reference-0501"></a>
 - **`transpose_ugraph/2`** — `library(ugraphs)` · **`det`**  
   **Call:** `transpose_ugraph(+Graph,-Transpose)`  
   **Contract:** Reverses every directed edge of Graph.
-<a id="predicate-reference-0501"></a>
+<a id="predicate-reference-0502"></a>
 - **`transpose/2`** — `library(lists)` · **`det`**  
   **Call:** `transpose(+Rows,?Columns)`  
   **Contract:** Transposes a rectangular list of equal-length row lists into columns.
-<a id="predicate-reference-0502"></a>
+<a id="predicate-reference-0503"></a>
 - **`trim/2`** — `library(strings)` · **`det`**  
   **Call:** `trim(+Text,-Trimmed)`  
   **Contract:** Removes portable ASCII whitespace from both ends of Text.
-<a id="predicate-reference-0503"></a>
+<a id="predicate-reference-0504"></a>
 - **`true/0`** — `ISO core` · **`det`**  
   **Call:** `true`  
   **Contract:** Succeeds exactly once without changing the substitution.
-<a id="predicate-reference-0504"></a>
+<a id="predicate-reference-0505"></a>
 - **`tuples_in/2`** — `library(clpz)` · **`delayed`**  
   **Call:** `tuples_in(+Tuples,+RelationTuples)`  
   **Contract:** Constrains each tuple in Tuples to be a member of the extensional relation RelationTuples.
-<a id="predicate-reference-0505"></a>
+<a id="predicate-reference-0506"></a>
 - **`type_error/2`** — `library(error)` · **`terminal`**  
   **Call:** `type_error(+Type,+Term)`  
   **Contract:** Raises a type_error(Type,Term) exception.
-<a id="predicate-reference-0506"></a>
+<a id="predicate-reference-0507"></a>
 - **`type_error/3`** — `library(error)` · **`terminal`**  
   **Call:** `type_error(+Type,+Term,+Context)`  
   **Contract:** Raises a type_error(Type,Term) exception carrying Context.
 
 #### Predicate reference — U
 
-<a id="predicate-reference-0507"></a>
+<a id="predicate-reference-0508"></a>
 - **`ugraph_union/3`** — `library(ugraphs)` · **`det`**  
   **Call:** `ugraph_union(+A,+B,-Union)`  
   **Contract:** Computes the union of two canonical directed graphs.
-<a id="predicate-reference-0508"></a>
+<a id="predicate-reference-0509"></a>
 - **`unify_with_occurs_check/2`** — `ISO core` · **`semidet`**  
   **Call:** `unify_with_occurs_check(?Left,?Right)`  
   **Contract:** Unifies Left and Right while rejecting bindings that would create a cyclic term.
-<a id="predicate-reference-0509"></a>
+<a id="predicate-reference-0510"></a>
 - **`union/3`** — `library(lists)` · **`det`**  
   **Call:** `union(+A,+B,-Union)`  
   **Contract:** Constructs the list-set union by adding elements of A not already unifiable with members of B.
-<a id="predicate-reference-0510"></a>
+<a id="predicate-reference-0511"></a>
 - **`unsetenv/1`** — `library(os)` · **`det`**  
   **Call:** `unsetenv(+Name)`  
   **Contract:** Removes Name from the host process environment.
-<a id="predicate-reference-0511"></a>
+<a id="predicate-reference-0512"></a>
 - **`uppercase/2`** — `library(strings)` · **`det`**  
   **Call:** `uppercase(+Text,-Upper)`  
   **Contract:** Maps ASCII lowercase letters in Text to uppercase while preserving other characters.
-<a id="predicate-reference-0512"></a>
+<a id="predicate-reference-0513"></a>
 - **`uuid_string/2`** — `library(uuid)` · **`mode-dependent`**  
   **Call:** `uuid_string(?UUID,?Chars)`  
   **Contract:** Relates a UUID byte/term representation to its canonical textual character-list form.
-<a id="predicate-reference-0513"></a>
+<a id="predicate-reference-0514"></a>
 - **`uuid/3`** — `library(uuid)` · **`det`**  
   **Call:** `uuid(+Seed0,-UUID,-Seed)`  
   **Contract:** Pure state-threaded generation of a version-4 UUID atom from Seed0, returning successor Seed.
-<a id="predicate-reference-0514"></a>
+<a id="predicate-reference-0515"></a>
 - **`uuidv4_string/1`** — `library(uuid)` · **`det`**  
   **Call:** `uuidv4_string(-Chars)`  
   **Contract:** Generates a version-4 UUID directly in canonical textual character-list form.
-<a id="predicate-reference-0515"></a>
+<a id="predicate-reference-0516"></a>
 - **`uuidv4/1`** — `library(uuid)` · **`det`**  
   **Call:** `uuidv4(-UUID)`  
   **Contract:** Generates a version-4 UUID byte/term representation using the current pseudo-random generator.
 
 #### Predicate reference — V
 
-<a id="predicate-reference-0516"></a>
+<a id="predicate-reference-0517"></a>
 - **`var/1`** — `ISO core` · **`semidet`**  
   **Call:** `var(?Term)`  
   **Contract:** Succeeds iff Term is an unbound variable.
-<a id="predicate-reference-0517"></a>
+<a id="predicate-reference-0518"></a>
 - **`variant/2`** — `library(iso_ext)` · **`semidet`**  
   **Call:** `variant(+A,+B)`  
   **Contract:** Succeeds iff A and B are structurally identical up to a bijective renaming of variables.
-<a id="predicate-reference-0518"></a>
+<a id="predicate-reference-0519"></a>
 - **`vertices_edges_to_ugraph/3`** — `library(ugraphs)` · **`det`**  
   **Call:** `vertices_edges_to_ugraph(+Vertices,+Edges,-Graph)`  
   **Contract:** Builds the canonical ordered adjacency-list graph from Vertices and directed Edges.
-<a id="predicate-reference-0519"></a>
+<a id="predicate-reference-0520"></a>
 - **`vertices/2`** — `library(ugraphs)` · **`det`**  
   **Call:** `vertices(+Graph,-Vertices)`  
   **Contract:** Returns the vertices of Graph in graph order.
 
 #### Predicate reference — W
 
-<a id="predicate-reference-0520"></a>
+<a id="predicate-reference-0521"></a>
 - **`weighted_maximum/3`** — `library(clpb)` · **`nondet`**  
   **Call:** `weighted_maximum(+Weights,+BooleanVariables,-Maximum)`  
   **Contract:** Finds Boolean assignments maximizing the weighted objective and returns its maximum.
-<a id="predicate-reference-0521"></a>
+<a id="predicate-reference-0522"></a>
 - **`when_si/2`** — `library(si)` · **`delayed`**  
   **Call:** `when_si(+Condition,+Goal)`  
   **Contract:** Runs Goal once Condition is sufficiently instantiated according to the SI condition language.
-<a id="predicate-reference-0522"></a>
+<a id="predicate-reference-0523"></a>
 - **`when/2`** — `library(when)` · **`delayed`**  
   **Call:** `when(+Condition,+Goal)`  
   **Contract:** Calls Goal as soon as Condition over attributed variables becomes true; otherwise suspends it.
-<a id="predicate-reference-0523"></a>
+<a id="predicate-reference-0524"></a>
 - **`working_directory/2`** — `library(files)` · **`det`**  
   **Call:** `working_directory(?Old,+New)`  
   **Contract:** Returns the current working directory in Old and, when New differs, changes the process working directory.
-<a id="predicate-reference-0524"></a>
+<a id="predicate-reference-0525"></a>
 - **`write_canonical/1`** — `ISO core` · **`det`**  
   **Call:** `write_canonical(+Term)`  
   **Contract:** Writes Term to the current output stream in canonical syntax without operator abbreviations.
-<a id="predicate-reference-0525"></a>
+<a id="predicate-reference-0526"></a>
 - **`write_canonical/2`** — `ISO core` · **`det`**  
   **Call:** `write_canonical(+Stream,+Term)`  
   **Contract:** Writes Term to Stream in canonical syntax without operator abbreviations.
-<a id="predicate-reference-0526"></a>
+<a id="predicate-reference-0527"></a>
 - **`write_term_to_chars/3`** — `library(charsio)` · **`det`**  
   **Call:** `write_term_to_chars(+Term,-Chars,+Options)`  
   **Contract:** Renders Term as a character list according to write Options.
-<a id="predicate-reference-0527"></a>
+<a id="predicate-reference-0528"></a>
 - **`write_term/2`** — `ISO core` · **`det`**  
   **Call:** `write_term(+Term,+Options)`  
   **Contract:** Writes Term to the current output stream according to Options.
-<a id="predicate-reference-0528"></a>
+<a id="predicate-reference-0529"></a>
 - **`write_term/3`** — `ISO core` · **`det`**  
   **Call:** `write_term(+Stream,+Term,+Options)`  
   **Contract:** Writes Term to Stream according to Options.
-<a id="predicate-reference-0529"></a>
+<a id="predicate-reference-0530"></a>
 - **`write/1`** — `ISO core` · **`det`**  
   **Call:** `write(+Term)`  
   **Contract:** Writes Term to the current output stream using ordinary operator notation.
-<a id="predicate-reference-0530"></a>
+<a id="predicate-reference-0531"></a>
 - **`write/2`** — `ISO core` · **`det`**  
   **Call:** `write(+Stream,+Term)`  
   **Contract:** Writes Term to Stream using ordinary operator notation.
-<a id="predicate-reference-0531"></a>
+<a id="predicate-reference-0532"></a>
 - **`writeq/1`** — `ISO core` · **`det`**  
   **Call:** `writeq(+Term)`  
   **Contract:** Writes Term to the current output stream with quoting sufficient for readback.
-<a id="predicate-reference-0532"></a>
+<a id="predicate-reference-0533"></a>
 - **`writeq/2`** — `ISO core` · **`det`**  
   **Call:** `writeq(+Stream,+Term)`  
   **Contract:** Writes Term to Stream with quoting sufficient for readback.
 
 #### Predicate reference — Z
 
-<a id="predicate-reference-0533"></a>
+<a id="predicate-reference-0534"></a>
 - **`zcompare/3`** — `library(clpz)` · **`delayed`**  
   **Call:** `zcompare(?Order,?A,?B)`  
   **Contract:** Relates Order (<,=,>) to the constrained integer comparison between A and B.
