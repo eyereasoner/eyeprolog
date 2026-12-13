@@ -1859,6 +1859,29 @@ linear(X, Y) :- [X, Y] ins -10..10, 3 * Y #= X * X - 4, X #\\= Y, labeling([], [
       },
     },
     {
+      name: 'CLP(Z) checks linear disequalities and inequalities while labeling natively (issue #125)',
+      run: () => {
+        const result = run(`:- use_module(library(clpz)).
+alpoge3(X1, Y1, X2, Y2) :-
+  L = [X1,Y1,X2,Y2],
+  L ins 1..500,
+  X1*501+Y1 #\\= X2*501+Y2,
+  X1*X1+3*Y1*Y1 #= X2*X2+3*Y2*Y2,
+  labeling([], L).
+leq(X, Y, Z) :- [X,Y,Z] ins 0..8, 2*X + 3*Y + Z #=< 9, X*Y #= Z, labeling([], [X,Y,Z]).
+absdiff(X, Y) :- [X,Y] ins -6..6, abs(X - Y) #\\= 2, X*Y #= 6, labeling([], [X,Y]).
+`, { goals: ['alpoge3(42,Y1,69,Y2)', 'leq(X,Y,Z)', 'absdiff(X,Y)'] });
+        assertEqual(result.stdout,
+          'alpoge3(42, 32, 69, 5).\nalpoge3(42, 60, 69, 51).\nalpoge3(42, 168, 69, 165).\nalpoge3(42, 500, 69, 499).\n'
+            + 'leq(0, 0, 0).\nleq(0, 1, 0).\nleq(0, 2, 0).\nleq(0, 3, 0).\nleq(1, 0, 0).\nleq(1, 1, 1).\n'
+            + 'leq(2, 0, 0).\nleq(2, 1, 2).\nleq(3, 0, 0).\nleq(4, 0, 0).\n'
+            + 'absdiff(-6, -1).\nabsdiff(-3, -2).\nabsdiff(-2, -3).\nabsdiff(-1, -6).\n'
+            + 'absdiff(1, 6).\nabsdiff(2, 3).\nabsdiff(3, 2).\nabsdiff(6, 1).\n',
+          'all answers in labeling order');
+        assertEqual(result.stats.clpz_native_labelings, 3, 'each arithmetic model runs on the native path');
+      },
+    },
+    {
       name: 'open_string/2 reads atoms, character lists and code lists as text input streams (issue #123)',
       run: () => {
         const result = run(`terms(Ts) :- open_string('foo(bar). [1,2]. baz.', S), read_all(S, Ts), close(S).

@@ -331,8 +331,8 @@ function appendReadyConstraints(pending, known, instructions) {
   while (added) {
     added = false;
     for (const constraint of pending) {
-      const { left, right, result } = constraint;
-      if ([left, right].some((operand) => typeof operand === 'number' && !known.has(operand))) continue;
+      const { inputs, result } = constraint;
+      if (inputs.some((operand) => typeof operand === 'number' && !known.has(operand))) continue;
       instructions.push(constraint);
       if (typeof result === 'number') known.add(result);
       pending.delete(constraint);
@@ -341,14 +341,34 @@ function appendReadyConstraints(pending, known, instructions) {
   }
 }
 
+// CLP(Z) propagators that only test their operands, keyed by name, with
+// the relation each states (see attribute_goal_//1 in clpz.pl).
+const ARITHMETIC_TESTS = {
+  pgeq: { arity: 2, holds: (a, b) => a >= b },
+  pneq: { arity: 2, holds: (a, b) => a !== b },
+  // X #\= Y + Z
+  x_neq_y_plus_z: { arity: 3, holds: (x, y, z) => x !== y + z },
+  // X #=< Y + C
+  x_leq_y_plus_c: { arity: 3, holds: (x, y, c) => x <= y + c },
+  // abs(X - Y) #\= C
+  absdiff_neq: { arity: 3, holds: (x, y, c) => (x - y < 0n ? y - x : x - y) !== c },
+};
+
+// scalar_product_{eq,neq,leq}(Cs, Vs, C): sum of Cs[i]*Vs[i] =, \= or =< C.
+const SCALAR_PRODUCT_TESTS = {
+  scalar_product_eq: (sum, total) => sum === total,
+  scalar_product_neq: (sum, total) => sum !== total,
+  scalar_product_leq: (sum, total) => sum <= total,
+};
+
 const isKnownOperand = (operand, known) => typeof operand !== 'number' || known.has(operand);
 
 // Find a constraint that fixes the stage variable from operands that are
 // already known, such as Y^2 = R or 3*Y = R. Labeling then visits only the
 // values that constraint admits instead of the whole domain of the variable.
 function stageSolver(pending, known, index) {
-  for (const { name, left, right, result } of pending) {
-    if (!isKnownOperand(result, known)) continue;
+  for (const { name, left, right, result, test } of pending) {
+    if (test != null || !isKnownOperand(result, known)) continue;
     if (name === 'pexp' && left === index && typeof right === 'bigint' && right > 0n) {
       return { name, result, exponent: right };
     }
@@ -425,14 +445,37 @@ function finiteArithmeticModel(items, env) {
 
   const pending = new Set();
   for (const { name, arity, args } of propagators) {
-    const comparison = (name === 'pgeq' || name === 'pneq') && arity === 2;
-    if (!comparison && !((name === 'pplus' || name === 'ptimes' || name === 'pexp') && arity === 4)) return null;
-    const operands = args.slice(0, comparison ? 2 : 3).map(operand);
+    const relation = SCALAR_PRODUCT_TESTS[name];
+    if (relation != null && arity === 3) {
+      // Sum of Cs[i]*Vs[i] compared with a constant, once every Vs[i] is known.
+      const coefficients = properListItems(args[0], env)?.map(operand);
+      const operands = properListItems(args[1], env)?.map(operand);
+      const total = operand(args[2]);
+      if (coefficients == null || operands == null || coefficients.length !== operands.length ||
+          coefficients.some((item) => typeof item !== 'bigint') || typeof total !== 'bigint' ||
+          operands.includes(undefined)) return null;
+      const holds = (...values) => relation(
+        values.reduce((sum, value, index) => sum + coefficients[index] * value, 0n), total);
+      pending.add({ name, inputs: operands, test: holds });
+      continue;
+    }
+    const test = ARITHMETIC_TESTS[name];
+    if (test != null) {
+      // A test constrains its operands without computing a value, so it can
+      // run once all of them are known.
+      if (arity !== test.arity) return null;
+      const operands = args.map(operand);
+      if (operands.includes(undefined)) return null;
+      pending.add({ name, inputs: operands, test: test.holds });
+      continue;
+    }
+    if (!((name === 'pplus' || name === 'ptimes' || name === 'pexp') && arity === 4)) return null;
+    const operands = args.slice(0, 3).map(operand);
     if (operands.includes(undefined)) return null;
     const [left, right, result] = operands;
     // Only a fixed exponent >= 0 keeps X^N an ordinary integer function.
     if (name === 'pexp' && (typeof right !== 'bigint' || right < 0n)) return null;
-    pending.add({ name, left, right, result });
+    pending.add({ name, left, right, result, inputs: [left, right] });
   }
 
   // Preserve leftmost/up order. An already determined label has only one
@@ -459,17 +502,13 @@ function finiteArithmeticModel(items, env) {
 
 function applyArithmeticConstraints(instructions, values, domains) {
   const read = (operand) => typeof operand === 'number' ? values[operand] : operand;
-  for (const { name, left, right, result } of instructions) {
+  for (const { name, left, right, result, inputs, test } of instructions) {
+    if (test != null) {
+      if (!test(...inputs.map(read))) return false;
+      continue;
+    }
     const a = read(left);
     const b = read(right);
-    if (name === 'pgeq') {
-      if (a < b) return false;
-      continue;
-    }
-    if (name === 'pneq') {
-      if (a === b) return false;
-      continue;
-    }
     const expected = name === 'pplus' ? a + b : name === 'ptimes' ? a * b : a ** b;
     const actual = read(result);
     if (actual !== undefined) {
