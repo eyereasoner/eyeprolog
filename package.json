@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "1.6.51",
+  "version": "1.6.52",
   "description": "An ISO Prolog implementation for JavaScript with answers and inspectable proofs.",
   "type": "module",
   "main": "./index.js",
