@@ -6,6 +6,10 @@ automatically. `npm run sync` explicitly refreshes upstream, checks the suites
 and updates the tracked report. Use `npm test -- --offline` to skip those suites
 entirely, or `node test/run-neumerkel.mjs --cached` to run them without downloads.
 
+`npm test` ends with a table of its sections, with their cases, passes and
+times, and a complete run writes that table to `REPORT.md`. An `--offline` run
+prints the table but leaves `REPORT.md` alone, as does a run that fails.
+
 For development, run a focused check directly from the repository root:
 
 ```sh

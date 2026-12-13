@@ -1,6 +1,7 @@
 // Shared test output helpers.
 // The runners use this small reporter so individual suites and `npm test` share
 // one compact layout: colored OK/FAIL, sequence number, test description, and dimmed timing.
+import fs from 'node:fs';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -27,6 +28,8 @@ export class TestReporter {
     this.startedAt = nowMs();
     this.sectionCount = 0;
     this.currentSection = null;
+    // One row per finished section, for the closing report table.
+    this.rows = [];
   }
 
   section(name) {
@@ -58,6 +61,7 @@ export class TestReporter {
     const outcome = shortfall === 0
       ? 'passed'
       : `passed with ${shortfall} divergence${shortfall === 1 ? '' : 's'} to be addressed`;
+    this.rows.push({ suite, cases: total, passed: ok, ms });
     this.stdout.write(`${colors.green}OK${colors.reset} ${ok}/${total} ${suite} tests ${outcome} ${colors.dim}(${ms} ms)${colors.reset}\n`);
   }
 
@@ -123,6 +127,29 @@ export class TestReporter {
       : `passed with ${shortfall} divergence${shortfall === 1 ? '' : 's'} to be addressed`;
     this.stdout.write(`${colors.green}OK${colors.reset} ${this.ok}/${this.total} tests ${outcome} ${colors.dim}(${ms} ms)${colors.reset}\n`);
   }
+
+  // The section rows as a Markdown table with a total, printed after the
+  // total line. With a file, the table is also written there as a report.
+  reportTable(file = null) {
+    const ms = nowMs() - this.startedAt;
+    const time = (value) => `${(value / 1000).toFixed(2)} s`;
+    const lines = [
+      '| Suite | Cases | Passed | Result | Time |',
+      '| --- | ---: | ---: | --- | ---: |',
+    ];
+    for (const row of this.rows) {
+      const shortfall = row.cases - row.passed;
+      const result = shortfall === 0
+        ? '✅ ok'
+        : `✅ ok, ${shortfall} known divergence${shortfall === 1 ? '' : 's'}`;
+      lines.push(`| ${row.suite} | ${row.cases} | ${row.passed} | ${result} | ${time(row.ms)} |`);
+    }
+    const percent = this.total === 0 ? '100.0' : (100 * this.ok / this.total).toFixed(1);
+    lines.push(`| **Total** | **${this.total}** | **${this.ok}** | **${percent}% ok** | **${time(ms)}** |`);
+    const table = lines.join('\n');
+    this.stdout.write(`\n${colors.yellow}== Report${colors.reset}\n${table}\n`);
+    if (file != null) fs.writeFileSync(file, `# Test report\n\n${table}\n`);
+  }
 }
 
 export function nowMs() {
@@ -133,11 +160,13 @@ export function isMainModule(metaUrl) {
   return process.argv[1] != null && path.resolve(process.argv[1]) === fileURLToPath(metaUrl);
 }
 
-export async function runStandalone(runSuite) {
+export async function runStandalone(runSuite, { report = null } = {}) {
   const reporter = new TestReporter();
   try {
     await runSuite(reporter);
     reporter.totalLine();
+    // Only a run that completes reaches here: a failing test stops the run.
+    if (report != null) reporter.reportTable(report.file);
   } catch (error) {
     // TestReporter already prints failures raised inside a test. Preserve a
     // diagnostic for setup/teardown failures that occur outside reporter.test.

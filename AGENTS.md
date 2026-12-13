@@ -16,8 +16,10 @@ this cache or vendor the downloaded suites into Git.
 
 `npm run neumerkel` forces a fresh download and requires the tracked report to
 match. `node test/run-neumerkel.mjs --cached` never downloads.
-`npm test -- --offline` skips the upstream suites. `test/README.md` and
-`test/conformance/NEUMERKEL-LIVE.md` describe the runners and report maintenance.
+`npm test -- --offline` skips the upstream suites. A complete `npm test` run
+writes `REPORT.md`, the table of results and timings that the run ends with.
+`test/README.md` and `test/conformance/NEUMERKEL-LIVE.md` describe the runners
+and report maintenance.
 
 Run focused checks while working, then the full suite before finishing code
 changes. Run `git diff --check` before committing. This machine has little
@@ -52,7 +54,8 @@ check the Actions titles and outcomes, GitHub release and npm publication.
 The script switches to `main`, pulls with `--ff-only`, and uses `npm version`
 with the package hooks. The preversion hook regenerates library and book
 files, runs `npm run sync` once, tests that same cached snapshot, and stages
-the conformance reports. The release script commits the version bump,
-creates an annotated `v*` tag and pushes the branch and tag. `main` runs tests
+the conformance reports and `REPORT.md`. The release script commits the
+version bump, creates an annotated `v*` tag and pushes the branch and tag.
+`main` runs tests
 and deploys Pages; the tag creates the GitHub release and publishes `eyeprolog`
 through the trusted-publishing workflow. Preserve published tags.

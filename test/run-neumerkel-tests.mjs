@@ -222,8 +222,8 @@ export async function runNeumerkelHarnessTests(reporter = new TestReporter()) {
     }
     if (releaseSteps[5] !== 'node test/run-conformance-report.mjs conformance-report.md' ||
         releaseSteps[6] !== 'git add src/library-autoload-index.js the-art-of-eyeprolog.md examples/book ' +
-          'test/conformance/NEUMERKEL-LATEST.md conformance-report.md' || releaseSteps.length !== 7) {
-      throw new Error('preversion must generate and stage the library index, book files, and both reports without another fetch');
+          'test/conformance/NEUMERKEL-LATEST.md conformance-report.md REPORT.md' || releaseSteps.length !== 7) {
+      throw new Error('preversion must generate and stage the library index, book files, conformance reports and test report without another fetch');
     }
   });
 

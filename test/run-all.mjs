@@ -2,6 +2,8 @@
 // Unified test runner used by `npm test`.
 // Running all suites in one process keeps the numbering continuous and avoids
 // npm's intermediate script banners between conformance, regression, and examples.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runStandalone } from './test-style.mjs';
 import { runConformance } from './run-conformance.mjs';
 import { runRegression } from './run-regression.mjs';
@@ -20,6 +22,12 @@ import { runNeumerkel } from './run-neumerkel.mjs';
 import { runNeumerkelHarnessTests } from './run-neumerkel-tests.mjs';
 
 const offline = process.argv.includes('--offline');
+// A complete run ends with a table of its sections and writes it to
+// REPORT.md. An --offline run skips the upstream suites, so it prints the
+// table without replacing the report of a complete run.
+const reportFile = offline
+  ? null
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'REPORT.md');
 
 await runStandalone(async (reporter) => {
   await runNeumerkelHarnessTests(reporter);
@@ -37,4 +45,4 @@ await runStandalone(async (reporter) => {
   await runExamples(reporter);
   await runProofChecking(reporter);
   runBookExamples(reporter);
-});
+}, { report: { file: reportFile } });
