@@ -1833,6 +1833,30 @@ alpoge(X, Y, Z) :-
       },
     },
     {
+      name: 'CLP(Z) solves squares and disequalities while labeling the elliptic fruit puzzle (issue #122)',
+      run: () => {
+        const result = run(`:- use_module(library(clpz)).
+alpoge2(X, Y) :-
+  L = [X, Y],
+  L ins -1000..1000,
+  Y * Y #= X * X * X + 109 * X * X + 224 * X,
+  X #\\= 56,
+  Y #\\= 13 * X,
+  Y #\\= -13 * X,
+  labeling([], L).
+cube(X, Y) :- [X, Y] ins -50..50, Y * Y * Y #= X - 3, labeling([], [X, Y]).
+linear(X, Y) :- [X, Y] ins -10..10, 3 * Y #= X * X - 4, X #\\= Y, labeling([], [Y, X]).
+`, { goals: ['alpoge2(X,Y)', 'cube(X,Y)', 'linear(X,Y)'] });
+        assertEqual(result.stdout,
+          'alpoge2(-100, -260).\nalpoge2(-100, 260).\nalpoge2(-56, -392).\nalpoge2(-56, 392).\n'
+            + 'alpoge2(-9, -78).\nalpoge2(-9, 78).\nalpoge2(-4, -28).\nalpoge2(-4, 28).\n'
+            + 'cube(-24, -3).\ncube(-5, -2).\ncube(2, -1).\ncube(3, 0).\ncube(4, 1).\ncube(11, 2).\ncube(30, 3).\n'
+            + 'linear(1, -1).\nlinear(-2, 0).\nlinear(2, 0).\nlinear(-4, 4).\nlinear(-5, 7).\nlinear(5, 7).\n',
+          'all answers in labeling order');
+        assertEqual(result.stats.clpz_native_labelings, 3, 'each arithmetic model runs on the native path');
+      },
+    },
+    {
       name: 'CLP(Z) specializes finite all_distinct first-fail labeling without changing answer order',
       run: () => {
         const result = run(`:- use_module(library(clpz)).

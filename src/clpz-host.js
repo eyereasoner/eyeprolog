@@ -341,6 +341,59 @@ function appendReadyConstraints(pending, known, instructions) {
   }
 }
 
+const isKnownOperand = (operand, known) => typeof operand !== 'number' || known.has(operand);
+
+// Find a constraint that fixes the stage variable from operands that are
+// already known, such as Y^2 = R or 3*Y = R. Labeling then visits only the
+// values that constraint admits instead of the whole domain of the variable.
+function stageSolver(pending, known, index) {
+  for (const { name, left, right, result } of pending) {
+    if (!isKnownOperand(result, known)) continue;
+    if (name === 'pexp' && left === index && typeof right === 'bigint' && right > 0n) {
+      return { name, result, exponent: right };
+    }
+    if (name !== 'pplus' && name !== 'ptimes') continue;
+    for (const [self, other] of [[left, right], [right, left]]) {
+      if (self !== index || other === index || !isKnownOperand(other, known)) continue;
+      // A variable factor could be zero, which leaves the stage unconstrained.
+      if (name === 'ptimes' && (typeof other !== 'bigint' || other === 0n)) continue;
+      return { name, result, other };
+    }
+  }
+  return null;
+}
+
+function integerRoot(value, degree) {
+  // Largest r >= 0 with r^degree <= value, for value >= 0 and degree >= 1.
+  if (value < 2n || degree === 1n) return value;
+  let root = 1n << (BigInt(value.toString(2).length) / degree + 1n);
+  for (;;) {
+    const next = ((degree - 1n) * root + value / root ** (degree - 1n)) / degree;
+    if (next >= root) return root;
+    root = next;
+  }
+}
+
+function solvedStageValues(solve, values) {
+  const read = (operand) => typeof operand === 'number' ? values[operand] : operand;
+  const target = read(solve.result);
+  if (solve.name === 'pplus') return [target - read(solve.other)];
+  if (solve.name === 'ptimes') {
+    const factor = read(solve.other);
+    return target % factor === 0n ? [target / factor] : [];
+  }
+  const { exponent } = solve;
+  if (exponent % 2n === 0n) {
+    if (target < 0n) return [];
+    const root = integerRoot(target, exponent);
+    if (root ** exponent !== target) return [];
+    return root === 0n ? [0n] : [-root, root];
+  }
+  const magnitude = integerRoot(target < 0n ? -target : target, exponent);
+  const root = target < 0n ? -magnitude : magnitude;
+  return root ** exponent === target ? [root] : [];
+}
+
 function finiteArithmeticModel(items, env) {
   const attributes = env._prologAttributes;
   if (attributes == null || attributes.size === 0 || attributes.size > 64) return null;
@@ -372,11 +425,13 @@ function finiteArithmeticModel(items, env) {
 
   const pending = new Set();
   for (const { name, arity, args } of propagators) {
-    const comparison = name === 'pgeq' && arity === 2;
-    if (!comparison && !((name === 'pplus' || name === 'ptimes') && arity === 4)) return null;
+    const comparison = (name === 'pgeq' || name === 'pneq') && arity === 2;
+    if (!comparison && !((name === 'pplus' || name === 'ptimes' || name === 'pexp') && arity === 4)) return null;
     const operands = args.slice(0, comparison ? 2 : 3).map(operand);
     if (operands.includes(undefined)) return null;
     const [left, right, result] = operands;
+    // Only a fixed exponent >= 0 keeps X^N an ordinary integer function.
+    if (name === 'pexp' && (typeof right !== 'bigint' || right < 0n)) return null;
     pending.add({ name, left, right, result });
   }
 
@@ -389,12 +444,14 @@ function finiteArithmeticModel(items, env) {
   appendReadyConstraints(pending, known, initial);
   for (const index of order) {
     if (known.has(index)) continue;
-    choices *= domains[index].size;
+    const solve = stageSolver(pending, known, index);
+    const evenRoot = solve?.name === 'pexp' && solve.exponent % 2n === 0n;
+    choices *= solve == null ? domains[index].size : evenRoot ? 2n : 1n;
     if (choices > MAX_ARITHMETIC_CHOICES) return null;
     const instructions = [];
     known.add(index);
     appendReadyConstraints(pending, known, instructions);
-    stages.push({ index, instructions });
+    stages.push({ index, instructions, solve });
   }
   if (pending.size !== 0 || known.size !== names.length) return null;
   return { names, domains, initial, stages, order };
@@ -409,7 +466,11 @@ function applyArithmeticConstraints(instructions, values, domains) {
       if (a < b) return false;
       continue;
     }
-    const expected = name === 'pplus' ? a + b : a * b;
+    if (name === 'pneq') {
+      if (a === b) return false;
+      continue;
+    }
+    const expected = name === 'pplus' ? a + b : name === 'ptimes' ? a * b : a ** b;
     const actual = read(result);
     if (actual !== undefined) {
       if (actual !== expected) return false;
@@ -426,16 +487,25 @@ function* arithmeticSearch(solver, model, values, stage, iterations) {
     yield values;
     return;
   }
-  const { index, instructions } = model.stages[stage];
-  for (const [low, high] of model.domains[index].ranges) {
-    for (let value = low; value <= high; value++) {
-      if ((++iterations.value & 1023) === 0) solver.checkMemoryLimit(true);
-      const next = values.slice();
-      next[index] = value;
-      if (applyArithmeticConstraints(instructions, next, model.domains)) {
-        yield* arithmeticSearch(solver, model, next, stage + 1, iterations);
-      }
+  const { index, instructions, solve } = model.stages[stage];
+  const { ranges } = model.domains[index];
+  const tryValue = function* (value) {
+    if ((++iterations.value & 1023) === 0) solver.checkMemoryLimit(true);
+    const next = values.slice();
+    next[index] = value;
+    if (applyArithmeticConstraints(instructions, next, model.domains)) {
+      yield* arithmeticSearch(solver, model, next, stage + 1, iterations);
     }
+  };
+  if (solve != null) {
+    // Candidates come in ascending order, as an upward walk of the domain would.
+    for (const value of solvedStageValues(solve, values)) {
+      if (ranges.some(([low, high]) => low <= value && value <= high)) yield* tryValue(value);
+    }
+    return;
+  }
+  for (const [low, high] of ranges) {
+    for (let value = low; value <= high; value++) yield* tryValue(value);
   }
 }
 
